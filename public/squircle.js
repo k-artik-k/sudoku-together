@@ -151,6 +151,8 @@ export const DEFAULT_SQUIRCLE_SELECTOR = [
   '.toast', '#tb-avatar',
   '.tier', '.delta-pill', '.combo-chip', '.emote-bar button', '.emote-pop',
   '.chart-box', '.daily-card', '.shop-tabs button', '.shop-item', '.shop-swatch', '.mvp-pill',
+  '.code-box b', '.vc-btn', '.spectator-banner', '.review-card', '.review-badge',
+  '.contrib-bar', '.review-row', '.dot', '.badge-win', '.badge-out',
 ].join(',');
 
 export function initSquircles({

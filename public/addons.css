@@ -451,11 +451,12 @@
   .mode-tabs,.stakes button,.queue-box,.toggle-row,.pot-pill,.mistake-dots i,
   .countdown-ov,.opp-card,.mini-board,.opp-tag,.prog-bar,.prog-fill,
   .duel-lobby,.vs-box,.modal-card,.stat-tile,.bonus-row,.lb-row,
-  .result-banner,.toast,#tb-avatar{
+  .result-banner,.toast,#tb-avatar,.code-box b,.vc-btn,.spectator-banner,
+  .review-card,.review-badge,.contrib-bar,.review-row,.dot,.badge-win,.badge-out{
     corner-shape:squircle;
     border-radius:calc(var(--sq-r, var(--sq-sm)) * 1.28);
   }
-  #top-bar .tb-btn,.pot-pill,.opp-tag,.prog-bar,.prog-fill,.chip{
+  #top-bar .tb-btn,.pot-pill,.opp-tag,.prog-bar,.prog-fill,.chip,.review-badge{
     corner-shape:squircle;
     border-radius:9999px;
   }
@@ -469,6 +470,9 @@ html.sq-fallback .countdown-ov,html.sq-fallback .opp-card,html.sq-fallback .mini
 html.sq-fallback .opp-tag,html.sq-fallback .prog-bar,html.sq-fallback .prog-fill,
 html.sq-fallback .duel-lobby,html.sq-fallback .vs-box,html.sq-fallback .modal-card,
 html.sq-fallback .stat-tile,html.sq-fallback .bonus-row,html.sq-fallback .lb-row,
-html.sq-fallback .result-banner,html.sq-fallback .toast,html.sq-fallback #tb-avatar{
+html.sq-fallback .result-banner,html.sq-fallback .toast,html.sq-fallback #tb-avatar,
+html.sq-fallback .code-box b,html.sq-fallback .vc-btn,html.sq-fallback .spectator-banner,
+html.sq-fallback .review-card,html.sq-fallback .review-badge,html.sq-fallback .contrib-bar,
+html.sq-fallback .review-row,html.sq-fallback .dot,html.sq-fallback .badge-win,html.sq-fallback .badge-out{
   border-radius:0!important;
 }
