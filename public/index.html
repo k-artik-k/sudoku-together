@@ -4,10 +4,13 @@
 <meta name="theme-color" content="#d4c5a9">
 <script>document.documentElement.dataset.theme=localStorage.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")</script>
 <title>Sudoku Together</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23f5efe0'/%3E%3Cline x1='21.3' y1='4' x2='21.3' y2='60' stroke='%23bfae8e' stroke-width='1.5'/%3E%3Cline x1='42.7' y1='4' x2='42.7' y2='60' stroke='%23bfae8e' stroke-width='1.5'/%3E%3Cline x1='4' y1='21.3' x2='60' y2='21.3' stroke='%23bfae8e' stroke-width='1.5'/%3E%3Cline x1='4' y1='42.7' x2='60' y2='42.7' stroke='%23bfae8e' stroke-width='1.5'/%3E%3Ctext x='12' y='18' font-family='Georgia,serif' font-size='14' fill='%234a3f2f'%3E9%3C/text%3E%3Ctext x='33' y='38' font-family='Georgia,serif' font-size='14' fill='%234a3f2f'%3E5%3C/text%3E%3Ctext x='46' y='58' font-family='Georgia,serif' font-size='14' fill='%234a3f2f'%3E1%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M 32 0 C 56 0 64 8 64 32 C 64 56 56 64 32 64 C 8 64 0 56 0 32 C 0 8 8 0 32 0 Z' fill='%23f5efe0'/%3E%3Cline x1='21.3' y1='4' x2='21.3' y2='60' stroke='%23bfae8e' stroke-width='1.5'/%3E%3Cline x1='42.7' y1='4' x2='42.7' y2='60' stroke='%23bfae8e' stroke-width='1.5'/%3E%3Cline x1='4' y1='21.3' x2='60' y2='21.3' stroke='%23bfae8e' stroke-width='1.5'/%3E%3Cline x1='4' y1='42.7' x2='60' y2='42.7' stroke='%23bfae8e' stroke-width='1.5'/%3E%3Ctext x='12' y='18' font-family='Georgia,serif' font-size='14' fill='%234a3f2f'%3E9%3C/text%3E%3Ctext x='33' y='38' font-family='Georgia,serif' font-size='14' fill='%234a3f2f'%3E5%3C/text%3E%3Ctext x='46' y='58' font-family='Georgia,serif' font-size='14' fill='%234a3f2f'%3E1%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Lora:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./squircle.css">
+<link rel="stylesheet" href="./addons.css">
+<link rel="stylesheet" href="./skins.css">
 <style>
 :root{
   --bs:min(100vw - 20px,480px);
@@ -17,7 +20,7 @@
   --bad:#c44;--badbg:rgba(204,68,68,.1);
   --pencil:#4a3f2f;--pencil2:#6b5e4a;
   --shadow:0 2px 12px rgba(58,50,37,.12);
-  --radius:10px;--on-ac:#fff;color-scheme:light;
+  --radius:10px;--sq-r:var(--sq-sm);--on-ac:#fff;color-scheme:light;
 }
 [data-theme=dark]{
   --paper:#1f1b15;--paper2:#2a251c;--ink:#ece3d0;--ink2:#a89c84;
@@ -42,7 +45,8 @@ body{
 [hidden]{display:none!important}
 button,input,select{font:inherit;color:inherit}
 button{
-  border:0;border-radius:var(--radius);
+  --sq-r:var(--sq-sm);
+  border:0;
   background:var(--paper2);padding:10px 14px;
   cursor:pointer;box-shadow:var(--shadow);
   font-family:'Source Sans 3','Source Sans Pro',system-ui,sans-serif;
@@ -51,7 +55,7 @@ button{
 }
 button:active{transform:scale(.97)}
 button.pri,.seg .on{background:var(--ac);color:var(--on-ac);font-weight:700}
-input,select{padding:11px 14px;border-radius:var(--radius);border:1.5px solid var(--ln);background:var(--paper2);width:100%;user-select:text}
+input,select{--sq-r:var(--sq-sm);padding:11px 14px;border:1.5px solid var(--ln);background:var(--paper2);width:100%;user-select:text}
 input:focus,select:focus{outline:none;border-color:var(--ac)}
 
 .logo{display:flex;align-items:center;gap:10px}
@@ -59,8 +63,9 @@ input:focus,select:focus{outline:none;border-color:var(--ac)}
 .logo-text{font-family:'Lora',Georgia,serif;font-size:22px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
 
 .card{
+  --sq-r:var(--sq-lg);
   max-width:400px;margin:6vh auto;padding:24px;
-  background:var(--paper2);border-radius:14px;
+  background:var(--paper2);
   display:grid;gap:14px;
   box-shadow:var(--shadow);
   border:1px solid var(--ln);
@@ -82,18 +87,20 @@ input:focus,select:focus{outline:none;border-color:var(--ac)}
 
 #pl{display:flex;flex-wrap:wrap;gap:6px}
 .chip{
+  --sq-r:var(--sq-pill);
   display:flex;align-items:center;gap:6px;
-  padding:5px 12px;border-radius:99px;
+  padding:5px 12px;
   background:var(--paper2);font-size:13px;font-weight:600;
   border:1px solid var(--ln);
 }
-.chip i{width:10px;height:10px;border-radius:50%}
+.chip i{--sq-r:4px;width:10px;height:10px;display:inline-block}
 .chip.off{opacity:.4}
 
 #board{
   display:grid;grid-template:repeat(9,1fr)/repeat(9,1fr);
   width:var(--bs);height:var(--bs);
-  border:2.5px solid var(--ln2);border-radius:var(--radius);
+  --sq-r:var(--sq-md);
+  border:2.5px solid var(--ln2);
   overflow:hidden;
   background:var(--paper2);
   background-image:
@@ -161,14 +168,16 @@ input:focus,select:focus{outline:none;border-color:var(--ac)}
 #hi{position:relative}
 #hi .hint-count{
   font-size:11px;font-weight:700;
+  --sq-r:var(--sq-pill);
   background:var(--ac);color:var(--on-ac);
-  border-radius:99px;padding:1px 5px;
+  padding:1px 6px;
   margin-left:4px;
 }
 #hi.no-hints{opacity:.45;pointer-events:none}
 
 #done{
-  padding:14px;border-radius:var(--radius);
+  --sq-r:var(--sq-md);
+  padding:14px;
   background:var(--ac);color:var(--on-ac);
   font-family:'Lora',Georgia,serif;
   font-weight:700;text-align:center;
@@ -196,10 +205,19 @@ select option{background:var(--paper2);color:var(--ink)}
 </style></head><body>
 <div id="off" hidden>Reconnecting…</div>
 
+<div id="top-bar">
+  <button class="tb-btn" id="tb-coins" aria-label="Wallet">🪙 <span id="tb-coins-val">—</span></button>
+  <button class="tb-btn" id="tb-streak" aria-label="Streak" hidden>🔥 <span id="tb-streak-val">0</span></button>
+  <button class="tb-btn" id="tb-shop" aria-label="Shop">🛍️</button>
+  <button class="tb-btn" id="tb-lb" aria-label="Leaderboard">🏆</button>
+  <button class="tb-btn snd-btn" aria-label="Sound">🔊</button>
+  <button class="tb-btn" id="tb-profile" aria-label="Profile"><span id="tb-avatar-slot"></span><span id="tb-name">Guest</span></button>
+</div>
+
 <div id="lobby" class="card">
   <div class="logo">
     <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect width="64" height="64" rx="10" fill="#f5efe0" stroke="#bfae8e" stroke-width="1.5"/>
+      <path d="M 32 1 C 55 1 63 9 63 32 C 63 55 55 63 32 63 C 9 63 1 55 1 32 C 1 9 9 1 32 1 Z" fill="#f5efe0" stroke="#bfae8e" stroke-width="1.5"/>
       <line x1="21.3" y1="6" x2="21.3" y2="58" stroke="#8a7a5a" stroke-width="1.2"/>
       <line x1="42.7" y1="6" x2="42.7" y2="58" stroke="#8a7a5a" stroke-width="1.2"/>
       <line x1="6" y1="21.3" x2="58" y2="21.3" stroke="#8a7a5a" stroke-width="1.2"/>
@@ -211,25 +229,198 @@ select option{background:var(--paper2);color:var(--ink)}
     <span class="logo-text">Sudoku Together</span>
     <button class="th" aria-label="Toggle dark mode"></button>
   </div>
-  <p>Same puzzle, live with friends.</p>
-  <label>Name</label>
-  <div class="row"><input id="name" maxlength="18" placeholder="Pick a name"><button id="dice" style="width:80px">🎲</button></div>
-  <label>Players</label><div class="seg" id="mx" data-v="4"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4" class="on">4</button></div>
-  <label>Difficulty</label><div class="seg" id="df" data-v="easy"><button data-v="easy" class="on">Easy</button><button data-v="medium">Med</button><button data-v="hard">Hard</button><button data-v="expert">Expert</button></div>
-  <button class="pri" id="create">Create Room</button>
-  <div class="or-divider">or join</div>
-  <div class="row"><input id="jc" maxlength="4" placeholder="Room code" style="text-transform:uppercase"><button id="join" class="pri" style="width:80px">Join</button></div>
+  <div class="mode-tabs" id="mode-tabs" role="tablist">
+    <button class="on" data-tab="coop" role="tab">Co-op</button>
+    <button data-tab="1v1" role="tab">1v1 Duel</button>
+    <button data-tab="solo" role="tab">Solo</button>
+  </div>
+
+  <div class="pane" data-pane="coop">
+    <label>Name</label>
+    <div class="row"><input id="name" maxlength="18" placeholder="Name"><button id="dice" style="width:80px">🎲</button></div>
+    <label>Players</label><div class="seg" id="mx" data-v="4"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4" class="on">4</button></div>
+    <label>Difficulty</label><div class="seg" id="df" data-v="easy"><button data-v="easy" class="on">Easy</button><button data-v="medium">Med</button><button data-v="hard">Hard</button><button data-v="expert">Expert</button></div>
+    <button class="pri" id="create">Create Room</button>
+    <div class="or-divider">or</div>
+    <div class="row"><input id="jc" maxlength="4" placeholder="Code" style="text-transform:uppercase"><button id="join" class="pri" style="width:80px">Join</button></div>
+  </div>
+
+  <div class="pane" data-pane="1v1" hidden>
+    <label>Stake</label>
+    <div class="stakes" id="duel-stakes">
+      <button data-v="0">Free</button>
+      <button data-v="100" class="on">100</button>
+      <button data-v="200">200</button>
+      <button data-v="500">500</button>
+      <button data-v="1000">1000</button>
+    </div>
+    <label>Difficulty</label>
+    <div class="seg" id="duel-diff">
+      <button data-v="easy">Easy</button>
+      <button data-v="medium" class="on">Med</button>
+      <button data-v="hard">Hard</button>
+      <button data-v="expert">Expert</button>
+    </div>
+    <div id="duel-controls" style="display:grid;gap:12px">
+      <button class="pri" id="q-start">Quick Match</button>
+      <div class="meta-line" id="q-waiting-hint" hidden></div>
+      <div class="or-divider">or</div>
+      <button class="btn-ghost" id="duel-create">Create Private Duel</button>
+      <div class="row"><input id="duel-jc" maxlength="4" placeholder="Code" style="text-transform:uppercase"><button id="duel-join" class="pri" style="width:80px">Join</button></div>
+      <button class="btn-ghost" id="q-bot" style="width:100%">Practice vs Bot</button>
+    </div>
+    <div id="queue-panel" class="queue-box" hidden>
+      <svg class="queue-spin" viewBox="0 0 24 24" fill="none"><path d="M12 2a10 10 0 0 1 10 10" stroke="var(--ac)" stroke-width="3" stroke-linecap="round"/><path d="M12 22A10 10 0 0 1 2 12" stroke="var(--ln)" stroke-width="3" stroke-linecap="round" opacity=".5"/></svg>
+      <div class="queue-title">Matching…</div>
+      <div class="queue-meta" id="q-meta"></div>
+      <button class="btn-ghost" id="q-cancel">Cancel</button>
+    </div>
+  </div>
+
+  <div class="pane" data-pane="solo" hidden>
+    <div class="daily-card" id="daily-card">
+      <div class="daily-row"><b id="daily-title">Daily</b><span id="daily-meta"></span></div>
+      <div class="row">
+        <button class="pri" id="daily-play" style="flex:1">Play Daily</button>
+        <button class="btn-ghost" id="daily-share" hidden>Share</button>
+      </div>
+    </div>
+    <label>Difficulty</label>
+    <div class="seg" id="solo-diff">
+      <button data-v="easy" class="on">Easy</button>
+      <button data-v="medium">Med</button>
+      <button data-v="hard">Hard</button>
+      <button data-v="expert">Expert</button>
+    </div>
+    <label class="toggle-row">
+      <span>3-mistake limit</span>
+      <input type="checkbox" id="solo-limit">
+    </label>
+    <button class="pri" id="solo-start">Play Solo</button>
+    <button class="btn-ghost" id="solo-resume" hidden>Resume</button>
+  </div>
 </div>
 
 <div id="g" hidden>
-  <div id="top"><b id="code"></b><span id="tm">0:00</span><span id="diff"></span><button class="th" aria-label="Toggle dark mode"></button><button id="inv">Invite</button><button id="leave">Leave</button></div>
+  <div id="top"><b id="code"></b><span id="tm">0:00</span><span id="diff"></span><button class="snd-btn" aria-label="Sound">🔊</button><button class="th" aria-label="Toggle dark mode"></button><button id="inv">Invite</button><button id="leave">Leave</button></div>
   <div id="pl"></div>
-  <div id="board"></div>
+  <div id="board-shell" style="position:relative"><div id="board"></div></div>
   <div id="done" hidden></div>
-  <div id="tools"><button id="er">Erase</button><button id="nt">Notes</button><button id="hi">Hint <span class="hint-count">5</span></button></div>
+  <div id="tools" style="grid-template-columns:repeat(5,1fr)"><button id="undo" disabled>Undo</button><button id="er">Erase</button><button id="nt">Notes</button><button id="c-fast" class="fast-btn" title="Digit-first">⚡</button><button id="hi">Hint <span class="hint-count">5</span></button></div>
   <div id="pad"></div>
+  <div class="emote-bar" id="c-emotes">
+    <button data-em="gg">GG</button>
+    <button data-em="nice">Nice</button>
+    <button data-em="close">Close!</button>
+    <button data-em="again">Again!</button>
+  </div>
   <div class="row bot-row"><select id="nd"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option><option value="expert">Expert</option></select><button id="nw">New puzzle</button></div>
 </div>
+
+<div id="duel" class="game-shell" hidden>
+  <div class="g-top">
+    <b id="d-code"></b>
+    <span class="pot-pill" id="d-pot">Free Duel</span>
+    <span id="d-tm">0:00</span>
+    <span id="d-diff"></span>
+    <button class="snd-btn" aria-label="Sound">🔊</button>
+    <button class="th" aria-label="Toggle dark mode"></button>
+    <button id="d-leave">Forfeit</button>
+  </div>
+
+  <div id="duel-lobby-view" class="duel-lobby">
+    <div class="meta-line">1v1 Duel</div>
+    <div class="duel-code-big" id="dl-code">----</div>
+    <div style="font-size:14px;font-weight:700" id="dl-stake">Free</div>
+    <div class="meta-line"><span id="dl-diff">medium</span> · 3/3</div>
+    <div class="vs-row">
+      <div class="vs-box" id="dl-me"></div>
+      <b style="color:var(--ink2);font-size:13px">VS</b>
+      <div class="vs-box" id="dl-opp"></div>
+    </div>
+    <div class="row">
+      <button class="btn-ghost" id="dl-inv" style="flex:1">Invite</button>
+      <button class="btn-ghost" id="dl-leave">Leave</button>
+    </div>
+    <button class="pri" id="dl-ready" disabled>Waiting…</button>
+  </div>
+
+  <div id="duel-play-view" style="display:contents" hidden>
+    <div class="opp-card" id="d-opp-card">
+      <div class="mini-board" id="d-opp-mini" aria-label="Opponent progress grid"></div>
+      <div class="opp-info">
+        <div class="opp-name-row">
+          <span id="d-opp-name">Opponent</span>
+          <span class="tier" id="d-opp-tier" hidden></span>
+          <span class="opp-tag" id="d-opp-guest" hidden>Guest</span>
+          <span class="opp-tag warn" id="d-opp-off" hidden>Reconnecting</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" id="d-opp-fill" style="width:0%"></div></div>
+        <div class="opp-meta">
+          <span style="display:inline-flex;align-items:center;gap:6px"><span id="d-opp-pct">0%</span><span class="delta-pill" id="d-lead">=</span></span>
+          <span class="mistake-dots" id="d-opp-dots" aria-label="Opponent mistakes"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="board-wrap" id="d-board-wrap">
+      <div class="board-grid" id="d-board"></div>
+      <div class="countdown-ov" id="d-cd" hidden><div class="countdown-num" id="d-cd-num">3</div></div>
+    </div>
+
+    <div class="status-strip">
+      <span style="display:inline-flex;align-items:center;gap:6px"><span id="d-h2h">0 – 0</span><span class="combo-chip" id="d-combo" hidden>3×</span></span>
+      <span style="display:inline-flex;align-items:center;gap:6px">Mistakes <span class="mistake-dots" id="d-my-dots"></span></span>
+    </div>
+    <div class="tools" style="grid-template-columns:repeat(4,1fr)">
+      <button id="d-undo" disabled>Undo</button>
+      <button id="d-er">Erase</button>
+      <button id="d-nt">Notes: off</button>
+      <button id="d-fast" class="fast-btn" title="Digit-first">⚡</button>
+    </div>
+    <div class="pad" id="d-pad"></div>
+    <div class="emote-bar" id="d-emotes">
+      <button data-em="gg">GG</button>
+      <button data-em="nice">Nice</button>
+      <button data-em="close">Close!</button>
+      <button data-em="again">Again!</button>
+    </div>
+  </div>
+</div>
+
+<div id="solo" class="game-shell" hidden>
+  <div class="g-top">
+    <b id="s-title">SOLO</b>
+    <span id="s-tm">0:00</span>
+    <span id="s-diff">easy</span>
+    <button class="snd-btn" aria-label="Sound">🔊</button>
+    <button class="th" aria-label="Toggle dark mode"></button>
+    <button id="s-back">Lobby</button>
+  </div>
+  <div class="status-strip">
+    <span id="s-mistake-wrap">0</span>
+    <span class="combo-chip" id="s-combo" hidden>3×</span>
+  </div>
+  <div class="board-wrap">
+    <div class="board-grid" id="s-board"></div>
+  </div>
+  <div id="s-done" style="padding:14px;background:var(--ac);color:var(--on-ac);font-family:'Lora',Georgia,serif;font-weight:700;text-align:center;font-size:16px" hidden></div>
+  <div class="tools" id="s-tools" style="grid-template-columns:repeat(5,1fr)">
+    <button id="s-undo" disabled>Undo</button>
+    <button id="s-er">Erase</button>
+    <button id="s-nt">Notes: off</button>
+    <button id="s-fast" class="fast-btn" title="Digit-first">⚡</button>
+    <button id="s-hi">Hint <span class="hint-count">5</span></button>
+  </div>
+  <div class="pad" id="s-pad"></div>
+  <div class="row bot-row">
+    <select id="s-nd"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option><option value="expert">Expert</option></select>
+    <button id="s-nw">New puzzle</button>
+  </div>
+</div>
+
+<div id="modal-root" hidden></div>
+<div id="toasts"></div>
 
 <script type="module">
 import {generate} from './sudoku.js';
@@ -240,7 +431,9 @@ const pk=a=>a[Math.random()*a.length|0],gen=()=>pk(A)+pk(N)+(10+Math.random()*90
 const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=ms=>{ms=Math.max(0,ms/1000|0);return (ms/60|0)+':'+String(ms%60).padStart(2,'0')};
 const same=(a,b)=>a!=b&&(a%9==b%9||(a/9|0)==(b/9|0)||((a/27|0)==(b/27|0)&&(a%9/3|0)==(b%9/3|0)));
-let ws,S=null,sel=-1,nm=false,you=-1,last=0,notes=Array(81).fill(0),sess=JSON.parse(localStorage.sess||'null');
+let ws,S=null,sel=-1,nm=false,you=-1,last=0,notes=Array(81).fill(0),undoStack=[],cFast=false,cArmed=0,cPrevDone=0,sess=JSON.parse(localStorage.sess||'null');
+const notify=m=>window.stAlert?window.stAlert(m):alert(m);
+const askConfirm=(m,opts)=>window.stConfirm?window.stConfirm(m,opts):Promise.resolve(confirm(m));
 
 // Hints: 5 per puzzle
 let hintsLeft=5;
@@ -293,21 +486,23 @@ setInterval(()=>{if(ws&&ws.readyState==1)Date.now()-last>50000?ws.close():tx({t:
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur&&(!ws||ws.readyState>1))conn()});
 if(sess){cur=sess.code;conn()}
 
-function showGame(on){$('#lobby').hidden=on;$('#g').hidden=!on}
+function showGame(on){$('#top-bar').hidden=on;$('#lobby').hidden=on;$('#g').hidden=!on;if(on){$('#duel').hidden=true;$('#solo').hidden=true}}
 function on(m){
   if(m.t=='j'){sess={code:m.code,pid:m.pid};localStorage.sess=JSON.stringify(sess);localStorage.nm=m.name;history.replaceState(0,'','?room='+m.code);showGame(1)}
   else if(m.t=='e'){
     if(m.taken&&lastCreate)return start(newCode(),lastCreate);
-    alert(m.m);
+    notify(m.m);
     if(!sess)drop();
     if(m.gone){sess=null;delete localStorage.sess;showGame(0);drop()}
   }
+  else if(m.t=='em'){if(window.stShowEmote)window.stShowEmote($('#board-shell'),m.name,m.id);return}
   else if(m.t=='s'){
     const fresh=!S||S.gid!=m.gid||S.code!=m.code;
-    if(fresh){notes.fill(0);sel=-1;resetHints()}
+    if(fresh){notes.fill(0);undoStack=[];sel=-1;cPrevDone=m.done||0;resetHints()}
     else m.values.forEach((v,i)=>{if(v&&v!=S.values[i])clr(i,v)});
     you=m.you;S=m;S.skew=m.now-Date.now();
     draw();checkCompletionAnim(fresh);
+    if(m.done&&!cPrevDone){cPrevDone=m.done;if(window.stOnCoopWin)window.stOnCoopWin()}
   }
 }
 function clr(i,v){notes[i]=0;for(let j=0;j<81;j++)if(same(i,j))notes[j]&=~(1<<v)}
@@ -316,10 +511,14 @@ const bd=$('#board'),cells=[];
 for(let i=0;i<81;i++){
   const d=document.createElement('div');
   d.dataset.b='c'+(i%9%3==2&&i%9<8?' r':'')+((i/9|0)%3==2&&i<72?' b':'');
-  d.onpointerdown=e=>{e.preventDefault();sel=i;tx({t:'sel',c:i});draw()};
+  d.onpointerdown=e=>{
+    e.preventDefault();sel=i;tx({t:'sel',c:i});
+    if(cFast&&cArmed&&S&&!S.puzzle[i]&&!S.done)dig(cArmed,false);
+    else{if(window.stSfx)window.stSfx.select();draw()}
+  };
   bd.append(d);cells.push(d);
 }
-for(let d=1;d<10;d++){const b=document.createElement('button');b.textContent=d;b.dataset.d=d;b.onclick=()=>dig(d);$('#pad').append(b)}
+for(let d=1;d<10;d++){const b=document.createElement('button');b.textContent=d;b.dataset.d=d;b.onclick=()=>{if(cFast){cArmed=cArmed===d?0:d;draw();return}dig(d)};$('#pad').append(b)}
 
 function draw(){
   const v=S.values,bad=new Set(S.wrong),sv=sel>=0?v[sel]:0,ring={},cnt=Array(10).fill(0);
@@ -335,13 +534,20 @@ function draw(){
     d.style.boxShadow=ring[i]?'inset 0 0 0 3px '+ring[i]:'';
     d.innerHTML=v[i]?v[i]:notes[i]?'<div class="n">'+[1,2,3,4,5,6,7,8,9].map(k=>'<i style="font-style:normal">'+(notes[i]>>k&1?k:'')+'</i>').join('')+'</div>':'';
   });
-  document.querySelectorAll('#pad button').forEach(b=>b.classList.toggle('x',cnt[b.dataset.d]>=9));
+  document.querySelectorAll('#pad button').forEach(b=>{b.classList.toggle('x',cnt[b.dataset.d]>=9);b.classList.toggle('armed',cFast&&cArmed==b.dataset.d)});
   $('#pl').innerHTML=S.players.map(p=>'<span class="chip'+(p.on?'':' off')+'"><i style="background:'+COL[p.slot]+'"></i>'+esc(p.name)+(p.slot==you?' (you)':'')+'</span>').join('')+'<span class="chip off">open: '+(S.max-S.players.length)+'</span>';
   $('#code').textContent=S.code;$('#diff').textContent=S.diff;$('#pad').style.color=COL[you];
   $('#done').hidden=!S.done;
-  if(S.done){$('#done').textContent='Solved in '+fmt(S.done-S.t0)+'!';bd.classList.add('celebrate')}
+  if(S.done){
+    const mvpHtml=S.mvp&&S.mvp.length?'<div class="mvp-row">'+S.mvp.map((m,idx)=>'<span class="mvp-pill">'+(idx==0&&m.count>0?'👑 ':'')+esc(m.name)+' · '+m.count+'</span>').join('')+'</div>':'';
+    $('#done').innerHTML='Solved in '+fmt(S.done-S.t0)+'!'+mvpHtml;
+    bd.classList.add('celebrate');
+  }
   else bd.classList.remove('celebrate');
   $('#nt').textContent='Notes: '+(nm?'on':'off');$('#nt').classList.toggle('on',nm);
+  $('#c-fast').classList.toggle('on',cFast);
+  $('#pad').classList.toggle('notes-on',nm);
+  $('#undo').disabled=!undoStack.length||!!S.done;
   updateHintBtn();
 }
 setInterval(()=>{if(S)$('#tm').textContent=fmt((S.done||Date.now()+S.skew)-S.t0)},500);
@@ -361,19 +567,34 @@ function checkCompletionAnim(silent){
 function put(i,d){S.values[i]=d;S.owners[i]=d?you:-1;S.wrong=S.wrong.filter(x=>x!=i);if(d)clr(i,d);tx({t:'set',c:i,v:d});draw();checkCompletionAnim()}
 function dig(d,note){
   if(!S||sel<0||S.puzzle[sel]||S.done)return;
-  if(nm||note){if(!S.values[sel]){notes[sel]^=1<<d;draw()}return}
-  if(S.values[sel]!=d)put(sel,d);
+  if(nm||note){if(!S.values[sel]){undoStack.push({i:sel,val:S.values[sel],note:notes[sel],isNote:true});notes[sel]^=1<<d;if(window.stSfx)window.stSfx.note();draw()}return}
+  if(S.values[sel]!=d){undoStack.push({i:sel,val:S.values[sel],note:notes[sel],isNote:false});if(window.stSfx)window.stSfx.place(1);put(sel,d)}
 }
-function erase(){if(!S||sel<0||S.puzzle[sel]||S.done)return;if(S.values[sel])put(sel,0);else{notes[sel]=0;draw()}}
+$('#c-fast').onclick=()=>{cFast=!cFast;if(!cFast)cArmed=0;draw()};
+document.querySelectorAll('#c-emotes button').forEach(b=>b.onclick=()=>tx({t:'emote',id:b.dataset.em}));
+function erase(){
+  if(!S||sel<0||S.puzzle[sel]||S.done)return;
+  if(S.values[sel]){undoStack.push({i:sel,val:S.values[sel],note:notes[sel],isNote:false});put(sel,0)}
+  else if(notes[sel]){undoStack.push({i:sel,val:0,note:notes[sel],isNote:true});notes[sel]=0;draw()}
+}
+function coopUndo(){
+  if(!S||S.done||!undoStack.length)return;
+  const u=undoStack.pop();
+  if(S.puzzle[u.i])return;
+  if(u.isNote){notes[u.i]=u.note;draw();return}
+  notes[u.i]=u.note;put(u.i,u.val);
+}
+$('#undo').onclick=coopUndo;
 $('#er').onclick=erase;
 $('#nt').onclick=()=>{nm=!nm;draw()};
 $('#hi').onclick=()=>{if(hintsLeft<=0)return;hintsLeft--;updateHintBtn();tx({t:'hint',c:sel})};
-$('#nw').onclick=()=>{if(S.done||confirm('New puzzle for everyone?')){const d=$('#nd').value;tx({t:'new',diff:d,puzzle:generate(d).puzzle})}};
-$('#inv').onclick=()=>{const u=location.origin+'/?room='+S.code;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>$('#inv').textContent='Copied!',()=>prompt('Copy link',u));setTimeout(()=>$('#inv').textContent='Invite',1500)};
-$('#leave').onclick=()=>{if(!confirm('Leave room?'))return;tx({t:'leave'});drop();sess=null;S=null;delete localStorage.sess;history.replaceState(0,'','/');showGame(0)};
+$('#nw').onclick=async()=>{if(S.done||await askConfirm('New puzzle?',{confirmText:'Start'})){const d=$('#nd').value;tx({t:'new',diff:d,puzzle:generate(d).puzzle})}};
+$('#inv').onclick=()=>{const u=location.origin+'/?room='+S.code;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$('#inv').textContent='Copied';if(window.stToast)window.stToast('Copied','ok')},()=>notify(u));setTimeout(()=>$('#inv').textContent='Invite',1500)};
+$('#leave').onclick=async()=>{if(!(await askConfirm('Leave?',{confirmText:'Leave',danger:true})))return;tx({t:'leave'});drop();sess=null;S=null;delete localStorage.sess;history.replaceState(0,'','/');showGame(0)};
 
 document.addEventListener('keydown',e=>{
   if(!S||$('#g').hidden||e.target.tagName=='INPUT'||e.target.tagName=='SELECT')return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='z'){e.preventDefault();coopUndo();return}
   const m=/^(?:Digit|Numpad)([1-9])$/.exec(e.code),a={ArrowLeft:-1,ArrowRight:1,ArrowUp:-9,ArrowDown:9}[e.key];
   if(m)dig(+m[1],e.shiftKey);
   else if(e.key=='Backspace'||e.key=='Delete'||e.key=='0')erase();
@@ -385,5 +606,12 @@ document.querySelectorAll('.seg').forEach(s=>s.onclick=e=>{const v=e.target.data
 $('#dice').onclick=()=>$('#name').value=gen();
 const nameV=()=>{const n=$('#name').value.trim()||gen();$('#name').value=n;localStorage.nm=n;return n};
 $('#create').onclick=()=>{const d=$('#df').dataset.v;lastCreate={t:'create',name:nameV(),max:+$('#mx').dataset.v,diff:d,puzzle:generate(d).puzzle};start(newCode(),lastCreate)};
-$('#join').onclick=()=>{const c=$('#jc').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c))return alert('Enter the 4-letter room code');start(c,{t:'join',name:nameV(),code:c,pid:sess&&sess.code==c?sess.pid:undefined})};
-</script></body></html>
+$('#join').onclick=()=>{
+  const raw=$('#jc').value.trim().toUpperCase();
+  if(!/^[A-Z]{4}$/.test(raw))return notify('4-letter code');
+  const goCoop=c=>start(c,{t:'join',name:nameV(),code:c,pid:sess&&sess.code==c?sess.pid:undefined});
+  if(window.stJoinByCode)window.stJoinByCode(raw,goCoop);else goCoop(raw);
+};
+</script>
+<script type="module" src="./addons.js"></script>
+</body></html>

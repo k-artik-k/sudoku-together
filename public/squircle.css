@@ -1,0 +1,93 @@
+/* ==========================================================================
+   Squircle Design System — Reusable Apple-style continuous curvature standard
+   Copy squircle.css + squircle.js into any web project.
+
+   Usage:
+     1. Include <link rel="stylesheet" href="./squircle.css">
+     2. Include <script type="module" src="./squircle.js"></script>
+     3. Use tokens (--sq-xs .. --sq-pill) or classes (.sq-xs .. .sq-pill)
+        or add data-sq="md" (or data-sq="20") to any element.
+
+   How it works:
+     - Progressive enhancement: uses native CSS `corner-shape: squircle` when
+       supported (Chromium 139+), giving crisp native borders, box-shadows,
+       outlines, focus rings, and overflow clipping with zero JS overhead.
+     - Fallback: squircle.js computes an exact G2-continuous superellipse SVG
+       path per element size via ResizeObserver and applies `clip-path: path(...)`
+       plus a pixel-matched vector border overlay (no ordinary border-radius).
+   ========================================================================== */
+
+:root {
+  /* Radius scale — tuned for Apple continuous curvature (visually ~1.3× circular arc) */
+  --sq-xs: 6px;
+  --sq-sm: 10px;
+  --sq-md: 14px;
+  --sq-lg: 18px;
+  --sq-xl: 24px;
+  --sq-pill: 9999px;
+
+  /* Exponent controls corner continuity (4.0 = classic Apple squircle feel, 2 = circle) */
+  --sq-n: 4;
+
+  /* Default shadow token for fallback drop-shadow elevation */
+  --sq-elev-shadow: 0 2px 12px rgba(58, 50, 37, .12);
+}
+
+/* Base opt-in utility */
+[data-sq],
+.sq-xs,
+.sq-sm,
+.sq-md,
+.sq-lg,
+.sq-xl,
+.sq-pill {
+  --sq-r: var(--sq-md);
+}
+
+.sq-xs   { --sq-r: var(--sq-xs); }
+.sq-sm   { --sq-r: var(--sq-sm); }
+.sq-md   { --sq-r: var(--sq-md); }
+.sq-lg   { --sq-r: var(--sq-lg); }
+.sq-xl   { --sq-r: var(--sq-xl); }
+.sq-pill { --sq-r: var(--sq-pill); }
+
+/* Native CSS continuous squircle curvature (Chromium 139+ / supporting engines) */
+@supports (corner-shape: squircle) {
+  [data-sq],
+  .sq-xs,
+  .sq-sm,
+  .sq-md,
+  .sq-lg,
+  .sq-xl,
+  .sq-pill {
+    corner-shape: squircle;
+    border-radius: calc(var(--sq-r) * 1.28);
+  }
+  .sq-pill,
+  [data-sq="pill"] {
+    corner-shape: squircle;
+    border-radius: 9999px;
+  }
+}
+
+/* JS fallback active state (engines without `corner-shape: squircle`) */
+html.sq-fallback [data-sq],
+html.sq-fallback .sq-xs,
+html.sq-fallback .sq-sm,
+html.sq-fallback .sq-md,
+html.sq-fallback .sq-lg,
+html.sq-fallback .sq-xl,
+html.sq-fallback .sq-pill {
+  border-radius: 0 !important;
+}
+
+/* Vector border stroke overlay rendered cleanly by squircle.js in fallback mode */
+.sq-stroke-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 3;
+}

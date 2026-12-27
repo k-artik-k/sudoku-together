@@ -1,0 +1,474 @@
+/* Add-on styles for Sudoku Together: Notes font fix, top bar, mode tabs,
+   1v1 Duel screen (with blind 9x9 silhouette), Solo mode, modals & toasts.
+   All corner geometry uses the reusable squircle.css / squircle.js standard. */
+
+/* --- Shared UI/UX fix: Notes Mode Typography Switch --- */
+.c{
+  font-family:'Source Sans 3','Source Sans Pro',system-ui,sans-serif;
+  font-weight:600;
+  font-size:calc(var(--bs)/9*.56);
+}
+.c.g{
+  font-family:'Lora',Georgia,serif;
+  font-size:calc(var(--bs)/9*.52);
+  font-weight:700;
+  color:var(--pencil);
+}
+.c.locked{
+  color:var(--ac2);
+  font-weight:700;
+}
+#pad button,.pad button{
+  font-family:'Source Sans 3','Source Sans Pro',system-ui,sans-serif;
+  font-weight:700;
+  font-size:calc(var(--bs)/9*.58);
+  transition:transform .1s,background .15s,border-color .15s,color .15s,font-size .15s,opacity .15s;
+}
+#pad.notes-on button,.pad.notes-on button{
+  font-family:'Architects Daughter','Segoe Print',cursive;
+  font-style:italic;
+  font-weight:400;
+  font-size:calc(var(--bs)/9*.46);
+  color:var(--ink2)!important;
+  border-style:dashed;
+  border-color:var(--ac);
+  background:var(--paper);
+  opacity:.92;
+}
+#pad.notes-on button:hover,.pad.notes-on button:hover{
+  background:var(--peer);
+  color:var(--ink)!important;
+}
+@media(min-width:860px){
+  #pad button,.pad button{height:60px;font-size:32px}
+  #pad.notes-on button,.pad.notes-on button{font-size:24px}
+}
+#tools.tools-4{grid-template-columns:repeat(4,1fr)}
+#tools.tools-4 button,.tools button{padding:9px 4px;font-size:12px;white-space:nowrap}
+#tools button:disabled,.tools button:disabled{opacity:.4;pointer-events:none}
+#nt.on,#d-nt.on,#s-nt.on{
+  background:var(--ac);
+  color:var(--on-ac);
+  border:1.5px solid var(--ac2);
+  box-shadow:0 0 0 2px var(--peer);
+}
+
+/* --- Compact Top Bar (Wallet / Leaderboard / Profile) --- */
+#top-bar{
+  max-width:400px;
+  margin:14px auto 0;
+  padding:0 4px;
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:5px;
+}
+#top-bar .tb-btn{
+  --sq-r:var(--sq-pill);
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:5px 9px;
+  font-size:12px;
+  border:1px solid var(--ln);
+  background:var(--paper2);
+  box-shadow:none;
+  color:var(--ink);
+  min-height:32px;
+}
+#top-bar .tb-btn:hover{border-color:var(--ac)}
+#tb-coins{font-variant-numeric:tabular-nums;font-weight:700}
+#tb-profile{margin-left:auto;max-width:130px}
+#tb-profile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tb-avatar{
+  --sq-r:var(--sq-xs);
+  width:20px;height:20px;object-fit:cover;flex-shrink:0;
+}
+#tb-avatar.ph{
+  display:inline-grid;place-items:center;background:var(--ac);color:var(--on-ac);
+  font-size:11px;font-weight:700;
+}
+
+#lobby{margin:10px auto 28px}
+@media(max-width:420px){
+  #top-bar{margin:10px 10px 0;max-width:none}
+  #lobby{margin:10px 10px 24px;max-width:none;padding:18px}
+}
+
+/* --- Mode Tabs inside Lobby Card --- */
+.mode-tabs{
+  --sq-r:var(--sq-md);
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+  padding:4px;
+  background:var(--paper);
+  border:1px solid var(--ln);
+}
+.mode-tabs button{
+  --sq-r:var(--sq-sm);
+  box-shadow:none;
+  background:transparent;
+  padding:7px 8px;
+  font-size:13px;
+  font-weight:700;
+  color:var(--ink2);
+}
+.mode-tabs button.on{
+  background:var(--ac);
+  color:var(--on-ac);
+}
+.pane{display:grid;gap:14px}
+.pane label{margin:0;color:var(--ink2);font-size:13px;font-weight:600}
+
+/* --- Stake Selector Chips --- */
+.stakes{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.stakes button{
+  --sq-r:var(--sq-sm);
+  box-shadow:none;
+  border:1.5px solid var(--ln);
+  background:var(--paper);
+  padding:8px 2px;
+  font-size:12px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.stakes button.on{
+  background:var(--ac);
+  color:var(--on-ac);
+  border-color:var(--ac);
+}
+.stakes button:disabled{opacity:.42;cursor:not-allowed}
+
+.toggle-row{
+  --sq-r:var(--sq-md);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 12px;
+  border:1px solid var(--ln);background:var(--paper);
+  font-size:13px;font-weight:600;color:var(--ink);
+  cursor:pointer;
+}
+.toggle-row input{width:18px;height:18px;accent-color:var(--ac);cursor:pointer}
+
+.btn-ghost{
+  background:var(--paper);
+  border:1.5px solid var(--ln);
+  box-shadow:none;
+  color:var(--ink);
+}
+.btn-danger{
+  background:var(--badbg);
+  border:1.5px solid var(--bad);
+  color:var(--bad);
+  box-shadow:none;
+}
+.meta-line{font-size:12px;color:var(--ink2);text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+
+.queue-box{
+  --sq-r:var(--sq-md);
+  display:grid;gap:10px;padding:16px;
+  border:1.5px dashed var(--ac);background:var(--paper);text-align:center;
+}
+.queue-spin{
+  width:24px;height:24px;margin:0 auto;
+  animation:stSpin .9s linear infinite;
+}
+@keyframes stSpin{to{transform:rotate(360deg)}}
+.queue-title{font-family:'Lora',Georgia,serif;font-weight:700;font-size:16px}
+.queue-meta{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums;font-weight:600}
+
+/* --- 1v1 Duel & Solo Game Shells --- */
+.game-shell{width:var(--bs);margin:8px auto 20px;display:grid;gap:10px}
+.g-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.g-top b{font-family:'Lora',Georgia,serif;letter-spacing:.12em;margin-right:auto;font-size:16px}
+.g-top span{color:var(--ink2);font-size:13px;font-variant-numeric:tabular-nums;font-weight:600}
+.g-top button{font-size:13px;padding:7px 11px}
+
+.pot-pill{
+  --sq-r:var(--sq-pill);
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;
+  background:var(--paper2);border:1px solid var(--ln);
+  font-size:12px;font-weight:700;color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.pot-pill.live{border-color:var(--ac);background:var(--peer)}
+.status-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:13px;font-weight:600;color:var(--ink2);
+  font-variant-numeric:tabular-nums;
+}
+.mistake-dots{display:inline-flex;align-items:center;gap:4px}
+.mistake-dots i{
+  --sq-r:3px;
+  width:9px;height:9px;
+  border:1.5px solid var(--ln2);display:inline-block;
+}
+.mistake-dots i.hit{background:var(--bad);border-color:var(--bad)}
+
+.board-wrap{position:relative;width:var(--bs);height:var(--bs)}
+.board-grid{
+  --sq-r:var(--sq-md);
+  display:grid;grid:repeat(9,1fr)/repeat(9,1fr);
+  width:var(--bs);height:var(--bs);
+  border:2.5px solid var(--ln2);
+  overflow:hidden;
+  background:var(--paper2);
+  background-image:
+    url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  box-shadow:var(--shadow);
+}
+.board-grid.blurred{filter:blur(5px);pointer-events:none}
+.board-grid.celebrate{animation:celebrateBoard 1.2s ease-in-out}
+
+.countdown-ov{
+  --sq-r:var(--sq-md);
+  position:absolute;inset:0;display:grid;place-items:center;
+  background:rgba(58,50,37,.22);
+  z-index:10;
+}
+[data-theme=dark] .countdown-ov{background:rgba(0,0,0,.38)}
+.countdown-num{
+  font-family:'Lora',Georgia,serif;font-weight:700;font-size:74px;
+  color:var(--paper);
+  text-shadow:0 4px 20px rgba(0,0,0,.45);
+  animation:cdPop .75s ease-out;
+}
+@keyframes cdPop{
+  0%{transform:scale(.55);opacity:.2}
+  50%{transform:scale(1.12);opacity:1}
+  100%{transform:scale(1);opacity:1}
+}
+
+/* Opponent Blind Card & 9x9 Silhouette Mini-Board */
+.opp-card{
+  --sq-r:var(--sq-md);
+  display:flex;align-items:center;gap:12px;
+  padding:10px 12px;
+  background:var(--paper2);border:1px solid var(--ln);
+  box-shadow:var(--shadow);
+}
+.opp-card.offline{border-color:var(--bad)}
+.mini-board{
+  --sq-r:var(--sq-xs);
+  width:72px;height:72px;flex-shrink:0;
+  display:grid;grid:repeat(9,1fr)/repeat(9,1fr);
+  border:1.5px solid var(--ln2);overflow:hidden;
+  background:var(--paper);
+}
+.mini-board i{
+  border-right:1px solid rgba(138,122,90,.18);
+  border-bottom:1px solid rgba(138,122,90,.18);
+  display:block;
+}
+.mini-board i.mr{border-right:1.5px solid var(--ln2)}
+.mini-board i.mb{border-bottom:1.5px solid var(--ln2)}
+.mini-board i.g{background:var(--ln)}
+.mini-board i.f{background:var(--ac);opacity:.78}
+.opp-info{flex:1;min-width:0;display:grid;gap:5px}
+.opp-name-row{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.opp-name-row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opp-tag{
+  --sq-r:var(--sq-pill);
+  font-size:10px;font-weight:700;padding:1px 6px;
+  border:1px solid var(--ln);color:var(--ink2);background:var(--paper);
+}
+.opp-tag.warn{border-color:var(--bad);color:var(--bad);background:var(--badbg)}
+.prog-bar{
+  --sq-r:var(--sq-pill);
+  width:100%;height:7px;
+  background:var(--paper);border:1px solid var(--ln);overflow:hidden;
+}
+.prog-fill{--sq-r:var(--sq-pill);height:100%;background:var(--ac);transition:width .25s ease}
+.opp-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums;
+}
+
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+.pad button{
+  height:calc(var(--bs)/9*1.25);padding:0;
+  color:var(--ink);
+  border:1.5px solid var(--ln);
+  box-shadow:none;
+}
+.pad button:hover{background:var(--sel)}
+.pad button.x{visibility:hidden}
+
+/* Private Duel Lobby Card */
+.duel-lobby{
+  --sq-r:var(--sq-lg);
+  padding:20px;background:var(--paper2);
+  border:1px solid var(--ln);box-shadow:var(--shadow);
+  display:grid;gap:14px;text-align:center;
+}
+.duel-code-big{
+  font-family:'Lora',Georgia,serif;font-size:32px;font-weight:700;
+  letter-spacing:.22em;color:var(--ink);padding-left:.22em;
+}
+.vs-row{
+  display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;
+}
+.vs-box{
+  --sq-r:var(--sq-md);
+  padding:10px;border:1px solid var(--ln);background:var(--paper);
+  display:grid;gap:4px;font-size:13px;
+}
+.vs-box.ready{border-color:var(--ac);background:var(--peer)}
+.vs-box small{color:var(--ink2);font-size:11px;font-weight:600}
+
+@media(min-width:860px){
+  .game-shell.active-duel,.game-shell.active-solo{
+    width:auto;
+    grid-template-columns:var(--bs) 340px;
+    justify-content:center;
+    gap:10px 28px;
+    align-content:start;
+  }
+  .game-shell.active-duel .board-wrap,
+  .game-shell.active-solo .board-wrap{
+    grid-column:1;grid-row:1/9;
+  }
+  .game-shell.active-duel .g-top,
+  .game-shell.active-duel .opp-card,
+  .game-shell.active-duel .status-strip,
+  .game-shell.active-duel .tools,
+  .game-shell.active-duel .pad,
+  .game-shell.active-solo>:not(.board-wrap){
+    grid-column:2;
+  }
+  .game-shell.active-duel .mini-board{width:108px;height:108px}
+  .game-shell.active-duel .pad,
+  .game-shell.active-solo .pad{grid-template-columns:repeat(3,1fr)}
+}
+
+/* --- Modals & Toasts --- */
+#modal-root{
+  position:fixed;inset:0;z-index:200;
+  display:grid;place-items:center;padding:16px;
+  background:rgba(28,23,16,.52);
+  backdrop-filter:blur(2px);
+}
+.modal-card{
+  --sq-r:var(--sq-xl);
+  width:min(100%,420px);max-height:88vh;overflow:auto;
+  padding:22px;
+  background:var(--paper2);border:1px solid var(--ln);
+  box-shadow:0 16px 40px rgba(0,0,0,.32);
+  display:grid;gap:14px;
+}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.modal-head h2{
+  margin:0;font-family:'Lora',Georgia,serif;font-size:20px;font-weight:700;
+}
+.modal-x{
+  --sq-r:var(--sq-sm);
+  padding:4px 10px;box-shadow:none;
+  background:var(--paper);border:1px solid var(--ln);font-size:16px;line-height:1.2;
+}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.modal-actions button{flex:1;min-width:110px}
+
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat-tile{
+  --sq-r:var(--sq-md);
+  padding:10px 8px;
+  background:var(--paper);border:1px solid var(--ln);
+  text-align:center;display:grid;gap:2px;
+}
+.stat-tile b{font-size:18px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stat-tile span{font-size:11px;color:var(--ink2);font-weight:600}
+
+.bonus-row{
+  --sq-r:var(--sq-md);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px;
+  background:var(--paper);border:1px solid var(--ln);
+}
+.bonus-row div{display:grid;gap:2px}
+.bonus-row b{font-size:14px}
+.bonus-row small{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.bonus-row button{padding:8px 12px;font-size:13px;white-space:nowrap}
+.bonus-row button:disabled{opacity:.45;cursor:not-allowed}
+
+.lb-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.lb-tabs button{
+  --sq-r:var(--sq-sm);
+  padding:6px 4px;font-size:12px;box-shadow:none;
+  border:1px solid var(--ln);background:var(--paper);
+}
+.lb-tabs button.on{background:var(--ac);color:var(--on-ac);border-color:var(--ac)}
+.lb-list{display:grid;gap:6px;max-height:320px;overflow:auto}
+.lb-row{
+  --sq-r:var(--sq-sm);
+  display:flex;align-items:center;gap:10px;
+  padding:9px 10px;
+  background:var(--paper);border:1px solid var(--ln);font-size:13px;
+}
+.lb-row.me{border-color:var(--ac);background:var(--peer)}
+.lb-rank{width:24px;font-weight:700;color:var(--ink2);text-align:center;font-variant-numeric:tabular-nums}
+.lb-name{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-weight:700}
+.lb-name span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-val{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lb-hist-win{color:var(--ac2);font-weight:700}
+.lb-hist-loss{color:var(--bad);font-weight:700}
+
+.result-banner{
+  --sq-r:var(--sq-md);
+  padding:14px;text-align:center;
+  display:grid;gap:4px;
+}
+.result-banner.win{background:var(--peer);border:1.5px solid var(--ac)}
+.result-banner.loss{background:var(--badbg);border:1.5px solid var(--bad)}
+.result-banner b{font-family:'Lora',Georgia,serif;font-size:22px}
+.result-banner span{font-size:13px;color:var(--ink2)}
+.coin-delta{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.coin-delta.pos{color:var(--ac2)}
+.coin-delta.neg{color:var(--bad)}
+
+#toasts{
+  position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+  display:grid;gap:8px;z-index:300;pointer-events:none;
+  width:min(92vw,380px);
+}
+.toast{
+  --sq-r:var(--sq-md);
+  padding:10px 14px;
+  background:var(--ink);color:var(--paper);
+  font-size:13px;font-weight:600;text-align:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.28);
+  animation:toastIn .2s ease-out;
+}
+.toast.err{background:var(--bad);color:#fff}
+.toast.ok{background:var(--ac);color:var(--on-ac)}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#s-done{--sq-r:var(--sq-md)}
+
+/* Native continuous squircle application for all component selectors */
+@supports (corner-shape: squircle) {
+  button,input,select,.card,.chip,.chip i,.board-grid,#board,#done,#s-done,
+  .mode-tabs,.stakes button,.queue-box,.toggle-row,.pot-pill,.mistake-dots i,
+  .countdown-ov,.opp-card,.mini-board,.opp-tag,.prog-bar,.prog-fill,
+  .duel-lobby,.vs-box,.modal-card,.stat-tile,.bonus-row,.lb-row,
+  .result-banner,.toast,#tb-avatar{
+    corner-shape:squircle;
+    border-radius:calc(var(--sq-r, var(--sq-sm)) * 1.28);
+  }
+  #top-bar .tb-btn,.pot-pill,.opp-tag,.prog-bar,.prog-fill,.chip{
+    corner-shape:squircle;
+    border-radius:9999px;
+  }
+}
+html.sq-fallback button,html.sq-fallback input,html.sq-fallback select,
+html.sq-fallback .card,html.sq-fallback .chip,html.sq-fallback .chip i,
+html.sq-fallback .board-grid,html.sq-fallback #board,html.sq-fallback #done,
+html.sq-fallback #s-done,html.sq-fallback .mode-tabs,html.sq-fallback .queue-box,
+html.sq-fallback .toggle-row,html.sq-fallback .pot-pill,html.sq-fallback .mistake-dots i,
+html.sq-fallback .countdown-ov,html.sq-fallback .opp-card,html.sq-fallback .mini-board,
+html.sq-fallback .opp-tag,html.sq-fallback .prog-bar,html.sq-fallback .prog-fill,
+html.sq-fallback .duel-lobby,html.sq-fallback .vs-box,html.sq-fallback .modal-card,
+html.sq-fallback .stat-tile,html.sq-fallback .bonus-row,html.sq-fallback .lb-row,
+html.sq-fallback .result-banner,html.sq-fallback .toast,html.sq-fallback #tb-avatar{
+  border-radius:0!important;
+}

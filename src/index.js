@@ -1,14 +1,258 @@
 import { DurableObject } from 'cloudflare:workers';
 import { solve, CLUES } from '../public/sudoku.js';
+import {
+  STAKES,
+  cleanName,
+  json,
+  publicUser,
+  getFullPublicUser,
+  getSessionUser,
+  ensureSessionUser,
+  updateUserName,
+  recordPlayStreak,
+  recordDailyCompletion,
+  claimDailyBonus,
+  claimRefill,
+  buyShopItem,
+  equipShopItem,
+  getLeaderboard,
+  getMatchHistory,
+  isGoogleConfigured,
+  startGoogleAuth,
+  handleGoogleCallback,
+  logoutSession,
+  getUserById,
+} from './db.js';
+import { SHOP_ITEMS, EMOTE_IDS } from './shop.js';
+import {
+  DUEL_GRACE_MS,
+  createPrivateDuelState,
+  createQuickDuelState,
+  refreshBalances,
+  duelSnap,
+  broadcastDuel,
+  nextDuelAlarm,
+  startDuelRound,
+  handleDuelAlarm,
+  handleDuelMessage,
+} from './duel.js';
 
-// Static files come from ./public (assets). Only /ws reaches this Worker.
+export { Matchmaker } from './matchmaker.js';
+
+const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+const genCode = () => Array.from({ length: 4 }, () => ALPHA[Math.random() * ALPHA.length | 0]).join('');
+
+function stripAndAttachUserHeaders(req, user) {
+  const h = new Headers(req.headers);
+  h.delete('x-st-user-id');
+  h.delete('x-st-user-name');
+  h.delete('x-st-user-guest');
+  if (user) {
+    h.set('x-st-user-id', user.id);
+    h.set('x-st-user-name', user.name);
+    h.set('x-st-user-guest', user.is_guest ? '1' : '0');
+  }
+  return h;
+}
+
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
-    const code = (u.searchParams.get('room') || '').toUpperCase();
-    if (u.pathname === '/ws' && req.headers.get('Upgrade') === 'websocket' && /^[A-Z]{4}$/.test(code))
-      return env.ROOM.get(env.ROOM.idFromName(code)).fetch(req);   // one Durable Object per room code
-    return new Response('Not found', { status: 404 });
+    const path = u.pathname;
+
+    // Room WebSocket (Co-op OR 1v1 Duel)
+    if (path === '/ws' && req.headers.get('Upgrade') === 'websocket') {
+      const code = (u.searchParams.get('room') || '').toUpperCase();
+      if (!/^[A-Z]{4}$/.test(code)) return new Response('Invalid room code', { status: 400 });
+      const user = await getSessionUser(req, env).catch(() => null);
+      const fwd = new Request(req.url, { headers: stripAndAttachUserHeaders(req, user) });
+      return env.ROOM.get(env.ROOM.idFromName(code)).fetch(fwd);
+    }
+
+    // Quick Match Queue WebSocket
+    if (path === '/ws/queue' && req.headers.get('Upgrade') === 'websocket') {
+      const ensured = await ensureSessionUser(req, env);
+      if (!ensured.ok) return new Response(ensured.error, { status: ensured.status || 400 });
+      const fwd = new Request(req.url, { headers: stripAndAttachUserHeaders(req, ensured.user) });
+      const mmRes = await env.MATCHMAKER.get(env.MATCHMAKER.idFromName('global')).fetch(fwd);
+      if (ensured.setCookie) {
+        const h = new Headers(mmRes.headers);
+        h.append('Set-Cookie', ensured.setCookie);
+        return new Response(mmRes.body, { status: mmRes.status, webSocket: mmRes.webSocket, headers: h });
+      }
+      return mmRes;
+    }
+
+    // --- HTTP API Routes ---
+    if (!path.startsWith('/api/')) return new Response('Not found', { status: 404 });
+
+    try {
+      if (path === '/api/me' && req.method === 'GET') {
+        const ensured = await ensureSessionUser(req, env);
+        if (!ensured.ok) return json({ ok: false, error: ensured.error }, ensured.status || 429);
+        const headers = ensured.setCookie ? { 'Set-Cookie': ensured.setCookie } : {};
+        return json({
+          ok: true,
+          user: await getFullPublicUser(env.DB, ensured.user),
+          googleConfigured: isGoogleConfigured(env),
+          stakes: STAKES,
+        }, 200, headers);
+      }
+
+      if (path === '/api/shop' && req.method === 'GET') {
+        const ensured = await ensureSessionUser(req, env);
+        if (!ensured.ok) return json({ ok: false, error: ensured.error }, ensured.status || 429);
+        const headers = ensured.setCookie ? { 'Set-Cookie': ensured.setCookie } : {};
+        return json({ ok: true, items: SHOP_ITEMS, user: await getFullPublicUser(env.DB, ensured.user) }, 200, headers);
+      }
+
+      if (path === '/api/shop/buy' && req.method === 'POST') {
+        const ensured = await ensureSessionUser(req, env);
+        if (!ensured.ok) return json({ ok: false, error: ensured.error }, ensured.status || 429);
+        const headers = ensured.setCookie ? { 'Set-Cookie': ensured.setCookie } : {};
+        const body = await req.json().catch(() => ({}));
+        const res = await buyShopItem(env.DB, ensured.user.id, body.itemId);
+        if (!res.ok) return json({ ok: false, error: res.error }, 400, headers);
+        return json({ ok: true, user: await getFullPublicUser(env.DB, res.user) }, 200, headers);
+      }
+
+      if (path === '/api/shop/equip' && req.method === 'POST') {
+        const ensured = await ensureSessionUser(req, env);
+        if (!ensured.ok) return json({ ok: false, error: ensured.error }, ensured.status || 429);
+        const headers = ensured.setCookie ? { 'Set-Cookie': ensured.setCookie } : {};
+        const body = await req.json().catch(() => ({}));
+        const res = await equipShopItem(env.DB, ensured.user.id, body.itemId);
+        if (!res.ok) return json({ ok: false, error: res.error }, 400, headers);
+        return json({ ok: true, user: await getFullPublicUser(env.DB, res.user) }, 200, headers);
+      }
+
+      if (path === '/api/daily/complete' && req.method === 'POST') {
+        const ensured = await ensureSessionUser(req, env);
+        if (!ensured.ok) return json({ ok: false, error: ensured.error }, ensured.status || 429);
+        const headers = ensured.setCookie ? { 'Set-Cookie': ensured.setCookie } : {};
+        const body = await req.json().catch(() => ({}));
+        const updated = await recordDailyCompletion(env.DB, ensured.user.id, body);
+        return json({ ok: true, user: await getFullPublicUser(env.DB, updated) }, 200, headers);
+      }
+
+      if (path === '/api/streak/complete' && req.method === 'POST') {
+        const ensured = await ensureSessionUser(req, env);
+        if (!ensured.ok) return json({ ok: false, error: ensured.error }, ensured.status || 429);
+        const headers = ensured.setCookie ? { 'Set-Cookie': ensured.setCookie } : {};
+        const updated = await recordPlayStreak(env.DB, ensured.user.id);
+        return json({ ok: true, user: await getFullPublicUser(env.DB, updated) }, 200, headers);
+      }
+
+      if (path === '/api/profile' && req.method === 'POST') {
+        const ensured = await ensureSessionUser(req, env);
+        if (!ensured.ok) return json({ ok: false, error: ensured.error }, ensured.status || 429);
+        const body = await req.json().catch(() => ({}));
+        const updated = await updateUserName(env.DB, ensured.user.id, body.name);
+        const headers = ensured.setCookie ? { 'Set-Cookie': ensured.setCookie } : {};
+        return json({ ok: true, user: await getFullPublicUser(env.DB, updated) }, 200, headers);
+      }
+
+      if (path === '/api/bonus/daily' && req.method === 'POST') {
+        const ensured = await ensureSessionUser(req, env);
+        if (!ensured.ok) return json({ ok: false, error: ensured.error }, ensured.status || 429);
+        const res = await claimDailyBonus(env.DB, ensured.user.id);
+        const headers = ensured.setCookie ? { 'Set-Cookie': ensured.setCookie } : {};
+        if (!res.ok) return json({ ok: false, error: res.error }, 400, headers);
+        return json({ ok: true, amount: res.amount, user: await getFullPublicUser(env.DB, res.user) }, 200, headers);
+      }
+
+      if (path === '/api/bonus/refill' && req.method === 'POST') {
+        const ensured = await ensureSessionUser(req, env);
+        if (!ensured.ok) return json({ ok: false, error: ensured.error }, ensured.status || 429);
+        const res = await claimRefill(env.DB, ensured.user.id);
+        const headers = ensured.setCookie ? { 'Set-Cookie': ensured.setCookie } : {};
+        if (!res.ok) return json({ ok: false, error: res.error }, 400, headers);
+        return json({ ok: true, amount: res.amount, user: await getFullPublicUser(env.DB, res.user) }, 200, headers);
+      }
+
+      if (path === '/api/leaderboard' && req.method === 'GET') {
+        const sort = u.searchParams.get('sort') || 'coins';
+        const rows = await getLeaderboard(env.DB, sort, 50);
+        return json({ ok: true, sort, rows });
+      }
+
+      if (path === '/api/history' && req.method === 'GET') {
+        const user = await getSessionUser(req, env);
+        if (!user) return json({ ok: true, rows: [] });
+        const rows = await getMatchHistory(env.DB, user.id, 30);
+        return json({ ok: true, rows });
+      }
+
+      if (path === '/api/queue/counts' && req.method === 'GET') {
+        const res = await env.MATCHMAKER.get(env.MATCHMAKER.idFromName('global')).fetch('https://internal/counts');
+        const data = await res.json();
+        return json({ ok: true, ...data });
+      }
+
+      if (path === '/api/room/info' && req.method === 'GET') {
+        const code = (u.searchParams.get('code') || '').toUpperCase();
+        if (!/^[A-Z]{4}$/.test(code)) return json({ ok: false, error: 'Enter a 4-letter room code.' }, 400);
+        const res = await env.ROOM.get(env.ROOM.idFromName(code)).fetch('https://internal/info');
+        const data = await res.json();
+        return json({ ok: true, ...data });
+      }
+
+      if (path === '/api/duel/create' && req.method === 'POST') {
+        const ensured = await ensureSessionUser(req, env);
+        if (!ensured.ok) return json({ ok: false, error: ensured.error }, ensured.status || 429);
+        const headers = ensured.setCookie ? { 'Set-Cookie': ensured.setCookie } : {};
+        const body = await req.json().catch(() => ({}));
+        const diff = CLUES[body.diff] ? body.diff : 'medium';
+        const stake = Number(body.stake);
+        if (!STAKES.includes(stake)) return json({ ok: false, error: 'Invalid stake tier.' }, 400, headers);
+        let user = ensured.user;
+        if (body.name) {
+          user = await updateUserName(env.DB, user.id, cleanName(body.name, user.name));
+        }
+        if (user.coins < stake) {
+          return json({ ok: false, error: `Not enough coins (${stake} needed).` }, 400, headers);
+        }
+
+        for (let attempt = 0; attempt < 8; attempt++) {
+          const code = genCode();
+          const stub = env.ROOM.get(env.ROOM.idFromName(code));
+          const res = await stub.fetch('https://internal/init-duel', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              code,
+              kind: 'private',
+              diff,
+              stake,
+              host: { userId: user.id, name: user.name, isGuest: !!user.is_guest, coins: Number(user.coins) },
+            }),
+          });
+          if (res.ok) return json({ ok: true, code, diff, stake, user: publicUser(user) }, 200, headers);
+          if (res.status !== 409) {
+            const err = await res.json().catch(() => ({ error: 'Could not create room.' }));
+            return json({ ok: false, error: err.error || 'Could not create room.' }, 400, headers);
+          }
+        }
+        return json({ ok: false, error: 'Could not allocate a room code. Try again.' }, 503, headers);
+      }
+
+      if (path === '/api/auth/google' && req.method === 'GET') {
+        return startGoogleAuth(req, env);
+      }
+
+      if (path === '/api/auth/google/callback' && req.method === 'GET') {
+        return handleGoogleCallback(req, env);
+      }
+
+      if (path === '/api/auth/logout' && req.method === 'POST') {
+        const clearCookie = await logoutSession(req, env);
+        return json({ ok: true }, 200, { 'Set-Cookie': clearCookie });
+      }
+
+      return json({ ok: false, error: 'Not found' }, 404);
+    } catch (err) {
+      return json({ ok: false, error: err?.message || 'Server error' }, 500);
+    }
   },
 };
 
@@ -18,27 +262,186 @@ const solved = p => { if (!okPuzzle(p)) return null; const s = p.slice(); return
 const fresh = (diff, puzzle, solution) => ({ puzzle, solution, values: puzzle.slice(), owners: Array(81).fill(-1), diff, gid: crypto.randomUUID(), t0: Date.now(), done: 0 });
 
 export class Room extends DurableObject {
-  socks = new Map();   // player id -> live websocket
+  socks = new Map(); // player id (coop pid OR duel userId) -> live websocket
   constructor(ctx, env) {
     super(ctx, env);
     ctx.blockConcurrencyWhile(async () => { this.r = (await ctx.storage.get('r')) || null; });
   }
-  fetch(req) {
+
+  async fetch(req) {
+    const u = new URL(req.url);
+
+    // Internal endpoints called strictly by Worker or Matchmaker DO (never exposed publicly)
+    if (u.pathname === '/info') {
+      const r = this.r;
+      if (!r) return json({ exists: false });
+      if (r.mode === 'duel') {
+        return json({
+          exists: true,
+          mode: 'duel',
+          kind: r.kind,
+          diff: r.diff,
+          stake: r.stake,
+          phase: r.phase,
+          full: r.players.length >= 2,
+        });
+      }
+      return json({ exists: true, mode: 'coop', diff: r.diff, full: r.players.length >= r.max });
+    }
+
+    if (u.pathname === '/init-duel' && req.method === 'POST') {
+      if (this.r) return json({ ok: false, error: 'taken' }, 409);
+      const body = await req.json();
+      if (body.kind === 'quick') {
+        this.r = createQuickDuelState(body.code, body.diff, body.stake, body.p0, body.p1);
+        const startRes = await startDuelRound(this);
+        if (!startRes.ok) {
+          this.r = null;
+          await this.ctx.storage.deleteAll();
+          return json({ ok: false, error: startRes.error || 'Could not start duel.' }, 400);
+        }
+        return json({ ok: true, code: body.code });
+      }
+      this.r = createPrivateDuelState(body.code, body.diff, body.stake, body.host);
+      await this.saveDuel();
+      return json({ ok: true, code: body.code });
+    }
+
+    // Public WebSocket upgrade (/ws?room=XXXX)
     const [client, server] = Object.values(new WebSocketPair());
     server.accept();
-    this.attach(server, new URL(req.url).searchParams.get('room').toUpperCase());
+    const code = (u.searchParams.get('room') || '').toUpperCase();
+    const userInfo = req.headers.get('x-st-user-id')
+      ? {
+          userId: req.headers.get('x-st-user-id'),
+          name: cleanName(req.headers.get('x-st-user-name'), 'Player'),
+          isGuest: req.headers.get('x-st-user-guest') === '1',
+        }
+      : null;
+
+    if (this.r && this.r.mode === 'duel') {
+      this.attachDuel(server, code, userInfo);
+    } else {
+      this.attach(server, code);
+    }
     return new Response(null, { status: 101, webSocket: client });
   }
+
   save() { this.ctx.storage.put('r', this.r); this.ctx.storage.setAlarm(Date.now() + DAY); }
-  async alarm() {   // idle cleanup: drop rooms nobody is in for a day
+  async saveDuel() {
+    await this.ctx.storage.put('r', this.r);
+    await this.ctx.storage.setAlarm(nextDuelAlarm(this.r));
+  }
+
+  async alarm() {
+    if (this.r && this.r.mode === 'duel') return handleDuelAlarm(this);
+    // Original Co-op idle cleanup: drop rooms nobody is in for a day
     if (this.socks.size) return this.ctx.storage.setAlarm(Date.now() + DAY);
     this.r = null; await this.ctx.storage.deleteAll();
   }
+
+  // --- Duel WebSocket Handler (completely isolated from Co-op) ---
+  attachDuel(ws, code, userInfo) {
+    const say = o => { try { ws.send(JSON.stringify(o)); } catch {} };
+    let me = null;
+
+    const joinDuel = async () => {
+      const r = this.r;
+      if (!r || r.mode !== 'duel') { say({ t: 'e', m: 'Room not found', gone: 1 }); try { ws.close(); } catch {} return; }
+      if (!userInfo?.userId) { say({ t: 'e', m: 'Please refresh to start a session.', gone: 1 }); try { ws.close(); } catch {} return; }
+
+      const dbUser = await getUserById(this.env.DB, userInfo.userId);
+      const name = dbUser ? dbUser.name : userInfo.name;
+      const isGuest = dbUser ? !!dbUser.is_guest : userInfo.isGuest;
+      const coins = dbUser ? Number(dbUser.coins) : null;
+
+      me = r.players.find(p => p.userId === userInfo.userId) || null;
+      if (!me) {
+        if (r.players.length >= 2 || r.phase !== 'waiting') {
+          say({ t: 'e', m: 'Duel room is full.', gone: 1 });
+          try { ws.close(); } catch {}
+          return;
+        }
+        const slot = r.players.some(p => p.slot === 0) ? 1 : 0;
+        me = {
+          slot,
+          userId: userInfo.userId,
+          name,
+          isGuest,
+          ready: false,
+          values: Array(81).fill(0),
+          locked: Array(81).fill(0),
+          wrong: [],
+          mistakeKeys: [],
+          mistakes: 0,
+          offlineAt: 0,
+          disconnectDeadline: 0,
+          coins,
+        };
+        r.players.push(me);
+        r.phase = 'lobby';
+      } else {
+        me.name = name;
+        me.isGuest = isGuest;
+        if (coins !== null) me.coins = coins;
+        me.offlineAt = 0;
+        me.disconnectDeadline = 0;
+        me.left = false;
+      }
+
+      const old = this.socks.get(me.userId);
+      if (old && old !== ws) try { old.close(); } catch {}
+      this.socks.set(me.userId, ws);
+
+      await refreshBalances(this.env, r);
+      say({ t: 'dj', code: r.code, slot: me.slot, kind: r.kind });
+      await this.saveDuel();
+      broadcastDuel(r, this.socks);
+    };
+
+    const readyPromise = joinDuel().catch(e => { say({ t: 'e', m: e?.message || 'Join error' }); });
+
+    ws.addEventListener('message', async ev => {
+      let m; try { m = JSON.parse(ev.data); } catch { return; }
+      if (m.t === 'ping') return say({ t: 'p' });
+      await readyPromise;
+      if (!this.r || this.r.mode !== 'duel' || !me) return;
+      await handleDuelMessage(this, me, m, say);
+    });
+
+    ws.addEventListener('close', async () => {
+      await readyPromise;
+      if (!me || !this.r || this.r.mode !== 'duel') return;
+      if (this.socks.get(me.userId) === ws) {
+        this.socks.delete(me.userId);
+        me.offlineAt = Date.now();
+        if (this.r.phase === 'countdown' || this.r.phase === 'playing') {
+          me.disconnectDeadline = me.offlineAt + DUEL_GRACE_MS;
+        }
+        await this.saveDuel();
+        broadcastDuel(this.r, this.socks);
+      }
+    });
+    ws.addEventListener('error', () => {});
+  }
+
+  // --- Original Co-op Room Handler (unchanged behavior!) ---
   snap(you) {
     const r = this.r;
+    const wrong = r.values.map((v, i) => v && !r.puzzle[i] && v !== r.solution[i] ? i : -1).filter(i => i >= 0);
+    const badSet = new Set(wrong);
+    const counts = {};
+    for (let i = 0; i < 81; i++) {
+      if (r.values[i] && !r.puzzle[i] && !badSet.has(i) && r.owners[i] >= 0) {
+        counts[r.owners[i]] = (counts[r.owners[i]] || 0) + 1;
+      }
+    }
+    const mvp = r.done
+      ? r.players.map(p => ({ slot: p.slot, name: p.name, count: counts[p.slot] || 0 })).sort((a, b) => b.count - a.count)
+      : [];
     return JSON.stringify({
       t: 's', you, code: r.code, max: r.max, diff: r.diff, gid: r.gid, puzzle: r.puzzle, values: r.values, owners: r.owners,
-      wrong: r.values.map((v, i) => v && !r.puzzle[i] && v !== r.solution[i] ? i : -1).filter(i => i >= 0),
+      wrong, mvp,
       players: r.players.map(p => ({ slot: p.slot, name: p.name, on: this.socks.has(p.id), sel: p.sel })),
       t0: r.t0, done: r.done, now: Date.now(),
     });
@@ -79,6 +482,14 @@ export class Room extends DurableObject {
 
       if (!r || !me) return;
       const c = m.c | 0, ok = c >= 0 && c < 81;
+      if (m.t === 'emote' && EMOTE_IDS.includes(m.id)) {
+        const now = Date.now();
+        if (now - (me.lastEmoteAt || 0) < 900) return;
+        me.lastEmoteAt = now;
+        const msg = JSON.stringify({ t: 'em', slot: me.slot, name: me.name, id: m.id });
+        for (const p of r.players) { const w = this.socks.get(p.id); if (w) try { w.send(msg); } catch {} }
+        return;
+      }
       if (m.t === 'sel') { me.sel = ok ? c : -1; return this.bc(); }
       else if (m.t === 'set' && ok && !r.puzzle[c] && !r.done) {
         const v = m.v | 0; if (v < 0 || v > 9) return;

@@ -1,0 +1,10 @@
+# Copy to .dev.vars for local Google Sign-In testing (never commit .dev.vars)
+# In production, set these with:
+#   npx wrangler secret put GOOGLE_CLIENT_ID
+#   npx wrangler secret put GOOGLE_CLIENT_SECRET
+# Authorized redirect URI in Google Cloud Console:
+#   http://localhost:8787/api/auth/google/callback
+#   https://<your-worker-domain>/api/auth/google/callback
+
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=

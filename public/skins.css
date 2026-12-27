@@ -1,0 +1,185 @@
+/* Cosmetic Skins, Ink Accents, Rank Tier Badges, Emote Bubbles,
+   Combo/Lead Chips, Progress Chart, Daily Card & Shop Grid.
+   Strictly squircle-native, zero pulsing dots, zero prose. */
+
+/* --- Board / Paper Skins (shop unlocks) --- */
+[data-skin="matcha"] {
+  --paper: #eef3e6; --paper2: #dfe9d1; --ink: #24301c; --ink2: #506144;
+  --ln: #b7c8a6; --ln2: #6f8659; --pencil: #2c3b22; --pencil2: #506144;
+}
+[data-theme="dark"][data-skin="matcha"] {
+  --paper: #161d14; --paper2: #202a1d; --ink: #e4edd8; --ink2: #98aa87;
+  --ln: #3a4a33; --ln2: #7e9b64; --pencil: #d9e6c9; --pencil2: #98aa87;
+}
+[data-skin="blueprint"] {
+  --paper: #e8eff7; --paper2: #d6e3f1; --ink: #1a2840; --ink2: #485e7e;
+  --ln: #a4bad4; --ln2: #537299; --pencil: #1d3150; --pencil2: #485e7e;
+}
+[data-theme="dark"][data-skin="blueprint"] {
+  --paper: #111824; --paper2: #192435; --ink: #e0eaf7; --ink2: #8fa6c6;
+  --ln: #2e415c; --ln2: #6e92bd; --pencil: #d3e1f2; --pencil2: #8fa6c6;
+}
+[data-skin="sakura"] {
+  --paper: #f7ecee; --paper2: #eedce0; --ink: #3c222a; --ink2: #78505b;
+  --ln: #d3b2bb; --ln2: #9b6c79; --pencil: #482832; --pencil2: #78505b;
+}
+[data-theme="dark"][data-skin="sakura"] {
+  --paper: #201519; --paper2: #2b1d22; --ink: #f3dfe4; --ink2: #b98f9b;
+  --ln: #50363e; --ln2: #ab7b8a; --pencil: #ebd1d8; --pencil2: #b98f9b;
+}
+[data-skin="midnight"] {
+  --paper: #141821; --paper2: #1d2432; --ink: #e9edf5; --ink2: #96a2b8;
+  --ln: #333e54; --ln2: #6e81a3; --pencil: #dfe6f2; --pencil2: #96a2b8;
+  --shadow: 0 2px 14px rgba(0, 0, 0, .48); color-scheme: dark;
+}
+
+/* --- Ink / Accent Overrides (shop unlocks) --- */
+[data-ink="indigo"]  { --ac: #5262b8; --ac2: #3d4b96; --peer: rgba(82,98,184,.12);  --same: rgba(82,98,184,.22);  --sel: rgba(82,98,184,.32);  --on-ac: #fff; }
+[data-ink="amber"]   { --ac: #b87624; --ac2: #945d17; --peer: rgba(184,118,36,.12); --same: rgba(184,118,36,.22); --sel: rgba(184,118,36,.32); --on-ac: #fff; }
+[data-ink="crimson"] { --ac: #b84255; --ac2: #943040; --peer: rgba(184,66,85,.12);  --same: rgba(184,66,85,.22);  --sel: rgba(184,66,85,.32);  --on-ac: #fff; }
+[data-ink="teal"]    { --ac: #2d8a8a; --ac2: #216b6b; --peer: rgba(45,138,138,.12); --same: rgba(45,138,138,.22); --sel: rgba(45,138,138,.32); --on-ac: #fff; }
+
+[data-theme="dark"][data-ink="indigo"],
+[data-skin="midnight"][data-ink="indigo"]  { --ac: #7e8ee0; --ac2: #9aa7ea; --on-ac: #101324; }
+[data-theme="dark"][data-ink="amber"],
+[data-skin="midnight"][data-ink="amber"]   { --ac: #e3a24a; --ac2: #f0bc70; --on-ac: #1c1306; }
+[data-theme="dark"][data-ink="crimson"],
+[data-skin="midnight"][data-ink="crimson"] { --ac: #e06d80; --ac2: #ed8e9e; --on-ac: #1f0c10; }
+[data-theme="dark"][data-ink="teal"],
+[data-skin="midnight"][data-ink="teal"]    { --ac: #52baba; --ac2: #76cfcf; --on-ac: #091d1d; }
+
+/* --- Elo Rank Tier Badges --- */
+.tier{
+  --sq-r:var(--sq-pill);
+  font-size:10px;font-weight:700;padding:1px 6px;
+  border:1px solid var(--ln);background:var(--paper);color:var(--ink2);
+  letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;
+}
+.tier.silver{border-color:#94a3b8;color:#64748b}
+.tier.gold{border-color:#c99614;color:#a17408;background:rgba(212,160,23,.12)}
+.tier.master{border-color:#7c6bc4;color:#6453ad;background:rgba(124,107,196,.14)}
+.tier.gm{border-color:#b84255;color:#b84255;background:rgba(184,66,85,.14)}
+[data-theme=dark] .tier.gold{color:#f0c850}
+[data-theme=dark] .tier.master{color:#b6a8f5}
+[data-theme=dark] .tier.gm{color:#f2889a}
+
+/* --- Combo & Live Lead Delta Chips (static, zero pulsing) --- */
+.delta-pill{
+  --sq-r:var(--sq-pill);
+  font-size:11px;font-weight:700;padding:1px 7px;
+  border:1px solid var(--ln);background:var(--paper);color:var(--ink2);
+  font-variant-numeric:tabular-nums;
+}
+.delta-pill.up{border-color:var(--ac);color:var(--ac2);background:var(--peer)}
+.delta-pill.down{border-color:var(--bad);color:var(--bad);background:var(--badbg)}
+
+.combo-chip{
+  --sq-r:var(--sq-pill);
+  font-size:12px;font-weight:700;padding:2px 8px;
+  background:var(--ac);color:var(--on-ac);
+  font-variant-numeric:tabular-nums;
+  animation:comboPop .28s ease-out;
+}
+@keyframes comboPop{0%{transform:scale(.75)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+/* --- Digit-first Fast Mode --- */
+.fast-btn.on{
+  background:var(--ac)!important;color:var(--on-ac)!important;border:1.5px solid var(--ac2);
+}
+.pad button.armed,#pad button.armed{
+  background:var(--ac);color:var(--on-ac);border-color:var(--ac2);
+  transform:translateY(-2px);
+}
+#pad.notes-on button.armed,.pad.notes-on button.armed{
+  color:var(--on-ac)!important;border-style:dashed;border-color:var(--on-ac);
+}
+
+/* --- 1-Tap Non-Toxic Reaction Bar & Floating Bubble --- */
+.emote-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.emote-bar button{
+  --sq-r:var(--sq-sm);
+  padding:6px 4px;font-size:12px;font-weight:700;
+  box-shadow:none;border:1px solid var(--ln);background:var(--paper2);
+}
+.emote-bar button:hover{border-color:var(--ac);background:var(--peer)}
+.emote-pop{
+  --sq-r:var(--sq-pill);
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  padding:6px 14px;background:var(--ink);color:var(--paper);
+  font-size:13px;font-weight:700;z-index:30;pointer-events:none;
+  box-shadow:0 8px 20px rgba(0,0,0,.28);
+  animation:emoteFloat 1.5s ease-out forwards;
+  white-space:nowrap;
+}
+@keyframes emoteFloat{
+  0%{opacity:0;transform:translate(-50%,8px) scale(.85)}
+  15%{opacity:1;transform:translate(-50%,0) scale(1)}
+  80%{opacity:1;transform:translate(-50%,-10px) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-18px) scale(.96)}
+}
+
+/* --- Post-Match Duel Progress Chart --- */
+.chart-box{
+  --sq-r:var(--sq-md);
+  padding:10px 12px;background:var(--paper);border:1px solid var(--ln);
+  display:grid;gap:6px;
+}
+.chart-head{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+.chart-box svg{width:100%;height:74px;display:block;overflow:visible}
+
+/* --- Daily Puzzle Card inside Solo tab --- */
+.daily-card{
+  --sq-r:var(--sq-md);
+  padding:12px;background:var(--paper);border:1.5px solid var(--ac);
+  display:grid;gap:8px;
+}
+.daily-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.daily-row b{font-family:'Lora',Georgia,serif;font-size:15px}
+.daily-row span{font-size:12px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+
+/* --- Cosmetic Coin Shop Grid --- */
+.shop-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.shop-tabs button{
+  --sq-r:var(--sq-sm);padding:7px 6px;font-size:12px;box-shadow:none;
+  border:1px solid var(--ln);background:var(--paper);
+}
+.shop-tabs button.on{background:var(--ac);color:var(--on-ac);border-color:var(--ac)}
+.shop-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.shop-item{
+  --sq-r:var(--sq-md);
+  padding:10px;background:var(--paper);border:1.5px solid var(--ln);
+  display:grid;gap:8px;
+}
+.shop-item.equipped{border-color:var(--ac);background:var(--peer)}
+.shop-swatch{
+  --sq-r:var(--sq-sm);height:36px;border:1px solid var(--ln);
+  display:grid;place-items:center;font-size:11px;font-weight:700;
+}
+.shop-item-row{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:700}
+.shop-item button{padding:6px 8px;font-size:12px;box-shadow:none;width:100%}
+.shop-item button:disabled{opacity:.45;cursor:not-allowed}
+
+/* --- Co-op MVP Pills --- */
+.mvp-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
+.mvp-pill{
+  --sq-r:var(--sq-pill);padding:3px 10px;font-size:12px;font-weight:700;
+  background:rgba(255,255,255,.22);color:var(--on-ac);
+}
+
+/* Native continuous squircle coverage for new components */
+@supports (corner-shape: squircle) {
+  .tier,.delta-pill,.combo-chip,.emote-bar button,.emote-pop,.chart-box,
+  .daily-card,.shop-tabs button,.shop-item,.shop-swatch,.mvp-pill{
+    corner-shape:squircle;
+    border-radius:calc(var(--sq-r, var(--sq-sm)) * 1.28);
+  }
+  .tier,.delta-pill,.combo-chip,.emote-pop,.mvp-pill{
+    border-radius:9999px;
+  }
+}
+html.sq-fallback .tier,html.sq-fallback .delta-pill,html.sq-fallback .combo-chip,
+html.sq-fallback .emote-bar button,html.sq-fallback .emote-pop,html.sq-fallback .chart-box,
+html.sq-fallback .daily-card,html.sq-fallback .shop-tabs button,html.sq-fallback .shop-item,
+html.sq-fallback .shop-swatch,html.sq-fallback .mvp-pill{
+  border-radius:0!important;
+}
