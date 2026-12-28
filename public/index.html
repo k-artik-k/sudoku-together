@@ -274,12 +274,15 @@ input:focus,select:focus{outline:none;border-color:var(--ac)}
 
 @media(min-width:860px){
   :root{--bs:min(100vh - 120px,560px,100vw - 400px)}
-  #g{width:auto;grid-template-columns:var(--bs) 340px;justify-content:center;gap:10px 28px;align-content:start;margin:auto;padding:16px 0}
-  #g>:not(#board){grid-column:2}
-  #board{grid-column:1;grid-row:1/8}
+  #g{width:auto;grid-template-columns:var(--bs) 340px;justify-content:center;gap:10px 28px;align-content:center;margin:auto;padding:16px 0}
+  #g>:not(#board-shell){grid-column:2}
+  #board-shell{grid-column:1;grid-row:1/12;width:var(--bs);height:var(--bs);align-self:center}
   #pad{grid-template-columns:repeat(3,1fr)}
   #pad button{height:60px;font-size:36px}
 }
+.ico{width:15px;height:15px;display:inline-block;vertical-align:-2px;flex-shrink:0}
+.snd-btn{display:inline-flex;align-items:center;justify-content:center}
+.fast-btn{display:inline-flex;align-items:center;justify-content:center}
 .th{display:grid;place-items:center;padding:8px 10px}
 .th svg{width:18px;height:18px}
 #top .th{padding:7px 9px}
@@ -289,11 +292,11 @@ select option{background:var(--paper2);color:var(--ink)}
 <div id="off" hidden>Reconnecting…</div>
 
 <div id="top-bar">
-  <button class="tb-btn" id="tb-coins" aria-label="Wallet">🪙 <span id="tb-coins-val">—</span></button>
-  <button class="tb-btn" id="tb-streak" aria-label="Streak" hidden>🔥 <span id="tb-streak-val">0</span></button>
-  <button class="tb-btn" id="tb-shop" aria-label="Shop">🛍️</button>
-  <button class="tb-btn" id="tb-lb" aria-label="Leaderboard">🏆</button>
-  <button class="tb-btn snd-btn" aria-label="Sound">🔊</button>
+  <button class="tb-btn" id="tb-coins" aria-label="Wallet"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5a2.5 2.5 0 0 0 2.5 1.5"/></svg> <span id="tb-coins-val">—</span></button>
+  <button class="tb-btn" id="tb-streak" aria-label="Streak" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2s5 5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-5 2.5-6.5.5 2 1.5 2.5 2.5 2.5 0-2-.5-4 0-6z"/></svg> <span id="tb-streak-val">0</span></button>
+  <button class="tb-btn" id="tb-shop" aria-label="Shop"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></button>
+  <button class="tb-btn" id="tb-lb" aria-label="Leaderboard"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg></button>
+  <button class="tb-btn snd-btn" aria-label="Sound"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
   <button class="tb-btn" id="tb-profile" aria-label="Profile"><span id="tb-avatar-slot"></span><span id="tb-name">Guest</span></button>
 </div>
 
@@ -396,7 +399,7 @@ select option{background:var(--paper2);color:var(--ink)}
       <button id="vc-leave" class="vc-btn vc-danger" hidden title="Disconnect">Leave VC</button>
     </div>
     <button id="review-reopen-btn" style="font-size:13px;padding:7px 12px" hidden>Review</button>
-    <button class="snd-btn" aria-label="Sound">🔊</button>
+    <button class="snd-btn" aria-label="Sound"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
     <button class="th" aria-label="Toggle dark mode"></button>
     <button id="inv">Invite</button>
     <button id="leave">Leave</button>
@@ -405,7 +408,7 @@ select option{background:var(--paper2);color:var(--ink)}
   <div id="spectator-msg" class="spectator-banner" hidden>5/5 · Spectating</div>
   <div id="board-shell" style="position:relative"><div id="board"></div></div>
   <div id="done" hidden></div>
-  <div id="tools" style="grid-template-columns:repeat(5,1fr)"><button id="undo" disabled>Undo</button><button id="er">Erase</button><button id="nt">Notes</button><button id="c-fast" class="fast-btn" title="Digit-first">⚡</button><button id="hi">Hint <span class="hint-count">5</span></button></div>
+  <div id="tools" style="grid-template-columns:repeat(5,1fr)"><button id="undo" disabled>Undo</button><button id="er">Erase</button><button id="nt">Notes</button><button id="c-fast" class="fast-btn" title="Digit-first"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></button><button id="hi">Hint <span class="hint-count">5</span></button></div>
   <div id="pad"></div>
   <div class="emote-bar" id="c-emotes">
     <button data-em="gg">GG</button>
@@ -447,7 +450,7 @@ select option{background:var(--paper2);color:var(--ink)}
     <span class="pot-pill" id="d-pot">Free Duel</span>
     <span id="d-tm">0:00</span>
     <span id="d-diff"></span>
-    <button class="snd-btn" aria-label="Sound">🔊</button>
+    <button class="snd-btn" aria-label="Sound"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
     <button class="th" aria-label="Toggle dark mode"></button>
     <button id="d-leave">Forfeit</button>
   </div>
@@ -500,7 +503,7 @@ select option{background:var(--paper2);color:var(--ink)}
       <button id="d-undo" disabled>Undo</button>
       <button id="d-er">Erase</button>
       <button id="d-nt">Notes: off</button>
-      <button id="d-fast" class="fast-btn" title="Digit-first">⚡</button>
+      <button id="d-fast" class="fast-btn" title="Digit-first"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></button>
     </div>
     <div class="pad" id="d-pad"></div>
     <div class="emote-bar" id="d-emotes">
@@ -517,7 +520,7 @@ select option{background:var(--paper2);color:var(--ink)}
     <b id="s-title">SOLO</b>
     <span id="s-tm">0:00</span>
     <span id="s-diff">easy</span>
-    <button class="snd-btn" aria-label="Sound">🔊</button>
+    <button class="snd-btn" aria-label="Sound"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
     <button class="th" aria-label="Toggle dark mode"></button>
     <button id="s-back">Lobby</button>
   </div>
@@ -533,7 +536,7 @@ select option{background:var(--paper2);color:var(--ink)}
     <button id="s-undo" disabled>Undo</button>
     <button id="s-er">Erase</button>
     <button id="s-nt">Notes: off</button>
-    <button id="s-fast" class="fast-btn" title="Digit-first">⚡</button>
+    <button id="s-fast" class="fast-btn" title="Digit-first"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></button>
     <button id="s-hi">Hint <span class="hint-count">5</span></button>
   </div>
   <div class="pad" id="s-pad"></div>
@@ -572,7 +575,7 @@ async function toggleVoice(){
 
 async function joinVoice(){
   try{
-    $('#vc-btn').textContent='⏳ Connecting…';
+    $('#vc-btn').textContent='Connecting…';
     localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
     inVoice=true;isMuted=false;
     setupLocalAudioMeter(localStream);
@@ -891,7 +894,7 @@ function draw(){
   $('#done').hidden=!S.done;
   if(S.done){
     showReviewModal();
-    const mvpHtml=S.mvp&&S.mvp.length?'<div class="mvp-row">'+S.mvp.map((m,idx)=>'<span class="mvp-pill">'+(idx==0&&m.count>0?'👑 ':'')+esc(m.name)+' · '+m.count+'</span>').join('')+'</div>':'';
+    const mvpHtml=S.mvp&&S.mvp.length?'<div class="mvp-row">'+S.mvp.map((m,idx)=>'<span class="mvp-pill">'+(idx==0&&m.count>0?'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-11-5 5-3-6-3 6-5-5-2 11z"/></svg> ':'')+esc(m.name)+' · '+m.count+'</span>').join('')+'</div>':'';
     const heading=S.endReason==='solved'?'Solved · '+fmt(S.done-S.t0):'5/5 · '+fmt(S.done-S.t0);
     $('#done').innerHTML=heading+mvpHtml+'<button id="done-view-btn" class="btn-ghost" style="width:100%;font-size:13px;padding:6px">Review</button>';
     $('#done-view-btn').onclick=()=>$('#review-modal').hidden=false;
