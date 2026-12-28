@@ -36,10 +36,15 @@ export function showEmote(container, name, id) {
 }
 window.stShowEmote = showEmote;
 
+const COIN_ICO = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5a2.5 2.5 0 0 0 2.5 1.5"/></svg>';
+const FIRE_ICO = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2s5 5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-5 2.5-6.5.5 2 1.5 2.5 2.5 2.5 0-2-.5-4 0-6z"/></svg>';
+const SND_ON_ICO = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+const SND_OFF_ICO = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+
 // --- Sound Toggle ---
 function syncSoundButtons() {
   const m = isMuted();
-  $$('.snd-btn').forEach(b => { b.textContent = m ? '🔇' : '🔊'; });
+  $$('.snd-btn').forEach(b => { b.innerHTML = m ? SND_OFF_ICO : SND_ON_ICO; });
 }
 
 // --- Toasts & Modals ---
@@ -108,8 +113,28 @@ window.stConfirm = modalConfirm;
 let me = null;
 let squircleCtl = null;
 let meReadyPromise = null;
-let duelStakeSel = 100;
+let duelStakeSel = (() => {
+  try {
+    const saved = localStorage.getItem('stLastStake');
+    if (saved !== null && [0, 100, 200, 500, 1000].includes(Number(saved))) return Number(saved);
+  } catch {}
+  return 0; // Default to Free for new players (ethical zero-anxiety onboarding)
+})();
 let duelDiffSel = 'medium';
+
+function eloProgressHtml(elo = 1000) {
+  const e = Number(elo) || 1000;
+  const bands = [
+    { min: 0, max: 950, next: 'Silver' },
+    { min: 950, max: 1100, next: 'Gold' },
+    { min: 1100, max: 1250, next: 'Master' },
+    { min: 1250, max: 1400, next: 'GM' },
+  ];
+  const b = bands.find(x => e < x.max);
+  if (!b) return `<div class="elo-prog"><div class="elo-prog-head"><span>${e}</span><span>GM</span></div><div class="prog-bar"><div class="prog-fill" style="width:100%"></div></div></div>`;
+  const pct = Math.max(0, Math.min(100, Math.round(((e - b.min) / (b.max - b.min)) * 100)));
+  return `<div class="elo-prog"><div class="elo-prog-head"><span>${e} / ${b.max}</span><span>${b.next}</span></div><div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div></div>`;
+}
 
 async function api(path, opts = {}) {
   const init = {
@@ -230,13 +255,15 @@ async function openWalletModal() {
     const waitMin = Math.ceil(waitMs / 60000);
     const refillMeta = me.coins >= 100 ? '< 100' : me.canRefill ? 'Ready' : `${waitMin}m`;
 
+    const freezeMeta = me.streakFreezes ? ` · ❄ ${me.streakFreezes}` : '';
     const card = openModal(
       `<div class="modal-head"><h2>Wallet</h2><button class="modal-x" data-close aria-label="Close">&times;</button></div>
        <div class="stat-grid">
-         <div class="stat-tile"><b>🪙 ${fmtCoins(me.coins)}</b><span>Coins</span></div>
+         <div class="stat-tile"><b>${COIN_ICO} ${fmtCoins(me.coins)}</b><span>Coins</span></div>
          <div class="stat-tile"><b>${me.elo}</b><span>${tierBadgeHtml(me.tier)}</span></div>
-         <div class="stat-tile"><b>🔥 ${me.playStreak || 0}</b><span>Streak</span></div>
+         <div class="stat-tile"><b>${FIRE_ICO} ${me.playStreak || 0}</b><span>Streak${freezeMeta}</span></div>
        </div>
+       ${eloProgressHtml(me.elo)}
        <div class="bonus-row">
          <div><b>Daily · +200</b><small>${me.canDaily ? 'Ready' : 'Claimed'}</small></div>
          <button class="pri" id="m-daily" ${me.canDaily ? '' : 'disabled'}>${me.canDaily ? 'Claim' : 'Done'}</button>
@@ -275,7 +302,7 @@ async function openShopModal(initialSlot = 'skin') {
   let slot = initialSlot;
 
   const card = openModal(
-    `<div class="modal-head"><h2>Shop</h2><span class="pot-pill">🪙 <span id="sh-coins">${fmtCoins(me.coins)}</span></span><button class="modal-x" data-close aria-label="Close">&times;</button></div>
+    `<div class="modal-head"><h2>Shop</h2><span class="pot-pill">${COIN_ICO} <span id="sh-coins">${fmtCoins(me.coins)}</span></span><button class="modal-x" data-close aria-label="Close">&times;</button></div>
      <div class="shop-tabs">
        <button data-s="skin">Skins</button>
        <button data-s="ink">Inks</button>
@@ -293,12 +320,12 @@ async function openShopModal(initialSlot = 'skin') {
       const owned = (me.unlocks || []).includes(item.id) || item.price === 0;
       const equipped = me[item.slot] === item.key;
       const bg = item.swatch2 ? `linear-gradient(135deg,${item.swatch} 50%,${item.swatch2} 50%)` : item.swatch;
-      const btnText = equipped ? 'Equipped' : owned ? 'Equip' : `🪙 ${fmtCoins(item.price)}`;
+      const btnText = equipped ? 'Equipped' : owned ? 'Equip' : `${COIN_ICO} ${fmtCoins(item.price)}`;
       const disabled = equipped || (!owned && me.coins < item.price);
       return `<div class="shop-item${equipped ? ' equipped' : ''}">
         <div class="shop-swatch" style="background:${bg}"></div>
         <div class="shop-item-row"><span>${esc(item.name)}</span></div>
-        <button class="${equipped ? 'btn-ghost' : owned ? 'btn-ghost' : 'pri'}" data-item="${esc(item.id)}" data-owned="${owned ? '1' : '0'}" ${disabled ? 'disabled' : ''}>${esc(btnText)}</button>
+        <button class="${equipped ? 'btn-ghost' : owned ? 'btn-ghost' : 'pri'}" data-item="${esc(item.id)}" data-owned="${owned ? '1' : '0'}" ${disabled ? 'disabled' : ''}>${btnText}</button>
       </div>`;
     }).join('');
     grid.querySelectorAll('button[data-item]').forEach(btn => {
@@ -327,6 +354,7 @@ async function openShopModal(initialSlot = 'skin') {
 async function openProfileModal() {
   await ensureMe();
   if (!me) return;
+  const freezeTxt = me.streakFreezes ? ` · ❄ ${me.streakFreezes}` : '';
   const card = openModal(
     `<div class="modal-head"><h2>Profile</h2>${tierBadgeHtml(me.tier)}<button class="modal-x" data-close aria-label="Close">&times;</button></div>
      <div style="display:grid;gap:6px">
@@ -337,10 +365,11 @@ async function openProfileModal() {
        </div>
      </div>
      <div class="stat-grid">
-       <div class="stat-tile"><b>🪙 ${fmtCoins(me.coins)}</b><span>Coins</span></div>
+       <div class="stat-tile"><b>${COIN_ICO} ${fmtCoins(me.coins)}</b><span>Coins</span></div>
        <div class="stat-tile"><b>${me.elo}</b><span>Elo</span></div>
-       <div class="stat-tile"><b>🔥 ${me.playStreak || 0}</b><span>Best ${me.bestPlayStreak || 0}</span></div>
-     </div>`
+       <div class="stat-tile"><b>${FIRE_ICO} ${me.playStreak || 0}</b><span>Best ${me.bestPlayStreak || 0}${freezeTxt}</span></div>
+     </div>
+     ${eloProgressHtml(me.elo)}`
   );
   card.querySelector('#m-save-name').onclick = async () => {
     const val = card.querySelector('#m-name').value.trim();
@@ -392,7 +421,7 @@ async function openLeaderboardModal(initialTab = 'coins') {
     const r = await api(`/api/leaderboard?sort=${encodeURIComponent(tab)}`);
     if (!r.ok || !r.rows?.length) { body.innerHTML = '<div class="meta-line" style="padding:20px">—</div>'; return; }
     body.innerHTML = r.rows.map(row => {
-      const val = tab === 'coins' ? `🪙 ${fmtCoins(row.coins)}`
+      const val = tab === 'coins' ? `${COIN_ICO} ${fmtCoins(row.coins)}`
         : tab === 'elo' ? `${row.elo}`
           : tab === 'wins' ? `${row.wins}`
             : `${row.bestStreak}`;
@@ -402,9 +431,8 @@ async function openLeaderboardModal(initialTab = 'coins') {
         <div class="lb-name">
           <span>${esc(row.name)}</span>
           ${tierBadgeHtml(row.tier)}
-          ${row.isGuest ? '<span class="opp-tag">Guest</span>' : ''}
         </div>
-        <span class="lb-val">${esc(val)}</span>
+        <span class="lb-val">${val}</span>
       </div>`;
     }).join('');
   };
@@ -594,13 +622,13 @@ async function startQuickMatch() {
   cancelQueue();
   $('#duel-controls').hidden = true;
   $('#queue-panel').hidden = false;
-  $('#q-meta').textContent = `${duelStakeSel ? `🪙 ${duelStakeSel}` : 'Free'} · ${duelDiffSel}`;
+  $('#q-meta').innerHTML = `${duelStakeSel ? `${COIN_ICO} ${duelStakeSel}` : 'Free'} · ${duelDiffSel}`;
 
   const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
   const w = qws = new WebSocket(`${proto}${location.host}/ws/queue?stake=${duelStakeSel}&diff=${encodeURIComponent(duelDiffSel)}`);
   w.onmessage = e => {
     const m = JSON.parse(e.data);
-    if (m.t === 'q') $('#q-meta').textContent = `${m.stake ? `🪙 ${m.stake}` : 'Free'} · ${m.diff} · ${m.count}`;
+    if (m.t === 'q') $('#q-meta').innerHTML = `${m.stake ? `${COIN_ICO} ${m.stake}` : 'Free'} · ${m.diff} · ${m.count}`;
     else if (m.t === 'e') { toast(m.m || 'Error', 'err'); cancelQueue(); }
     else if (m.t === 'matched') {
       w.onclose = null; qws = null;
@@ -798,14 +826,14 @@ function renderDuel(silentUnits = false) {
 
   $('#d-code').textContent = dBot ? 'BOT' : dState.code;
   $('#d-diff').textContent = dState.diff;
-  $('#d-pot').textContent = dState.stake ? `🪙 ${fmtCoins(dState.pot)}` : 'Free';
+  $('#d-pot').innerHTML = dState.stake ? `${COIN_ICO} ${fmtCoins(dState.pot)}` : 'Free';
   $('#d-pot').classList.toggle('live', dState.stake > 0);
   $('#d-h2h').textContent = `${dState.h2h[dState.you] || 0} – ${dState.h2h[1 - dState.you] || 0}`;
   $('#d-leave').textContent = dState.phase === 'done' ? 'Lobby' : 'Forfeit';
 
   if (isLobby) {
     $('#dl-code').textContent = dState.code;
-    $('#dl-stake').textContent = dState.stake ? `🪙 ${fmtCoins(dState.stake)} · Pot ${fmtCoins(dState.pot)}` : 'Free';
+    $('#dl-stake').innerHTML = dState.stake ? `${COIN_ICO} ${fmtCoins(dState.stake)} · Pot ${fmtCoins(dState.pot)}` : 'Free';
     $('#dl-diff').textContent = dState.diff;
     const meBox = $('#dl-me');
     meBox.className = 'vs-box' + (dState.me.ready ? ' ready' : '');
@@ -815,7 +843,7 @@ function renderDuel(silentUnits = false) {
       oppBox.className = 'vs-box' + (dState.opp.ready ? ' ready' : '');
       oppBox.innerHTML = `<b>${esc(dState.opp.name)}</b><small>${dState.opp.ready ? 'Ready' : dState.opp.on ? '…' : 'Offline'}</small>`;
       $('#dl-ready').disabled = false;
-      $('#dl-ready').textContent = dState.me.ready ? 'Cancel' : dState.stake ? `Accept 🪙 ${fmtCoins(dState.stake)}` : 'Ready';
+      $('#dl-ready').innerHTML = dState.me.ready ? 'Cancel' : dState.stake ? `Accept ${COIN_ICO} ${fmtCoins(dState.stake)}` : 'Ready';
     } else {
       oppBox.className = 'vs-box';
       oppBox.innerHTML = '<b>—</b><small>Waiting</small>';
@@ -831,7 +859,7 @@ function renderDuel(silentUnits = false) {
     const tierEl = $('#d-opp-tier');
     if (opp.tier && !dBot) { tierEl.hidden = false; tierEl.className = `tier ${opp.tier.id}`; tierEl.textContent = opp.tier.name; }
     else tierEl.hidden = true;
-    $('#d-opp-guest').hidden = !opp.isGuest;
+    $('#d-opp-guest').hidden = true;
     const pct = opp.totalEmpty ? Math.round((opp.filled / opp.totalEmpty) * 100) : 0;
     $('#d-opp-pct').textContent = `${pct}%`;
     $('#d-opp-fill').style.width = `${pct}%`;
@@ -849,7 +877,7 @@ function renderDuel(silentUnits = false) {
   else comboEl.hidden = true;
 
   renderMistakeDots($('#d-my-dots'), dState.me.mistakes, dState.maxMistakes);
-  $('#d-nt').textContent = 'Notes: ' + (dNoteMode ? 'on' : 'off');
+  $('#d-nt').textContent = dNoteMode ? 'Notes ●' : 'Notes';
   $('#d-nt').classList.toggle('on', dNoteMode);
   $('#d-fast').classList.toggle('on', dFast);
   $('#d-pad').classList.toggle('notes-on', dNoteMode);
@@ -917,7 +945,7 @@ function openDuelResultModal() {
   if (!dState || dState.phase !== 'done') return;
   const won = dState.winner === dState.you;
   const stake = dState.stake;
-  const deltaStr = stake === 0 ? 'Free' : (won ? `+🪙 ${fmtCoins(stake)}` : `-🪙 ${fmtCoins(stake)}`);
+  const deltaStr = stake === 0 ? 'Free' : (won ? `+${COIN_ICO} ${fmtCoins(stake)}` : `-${COIN_ICO} ${fmtCoins(stake)}`);
   const h2hYou = dState.h2h[dState.you] || 0;
   const h2hOpp = dState.h2h[1 - dState.you] || 0;
   const dur = fmtTime(Math.max(0, (dState.doneAt || Date.now()) - dState.startAt));
@@ -928,10 +956,11 @@ function openDuelResultModal() {
   openModal(
     `<div class="modal-head"><h2>${won ? 'Victory' : 'Defeat'}</h2>${!dBot && dState.me?.tier ? tierBadgeHtml(dState.me.tier) : ''}<button class="modal-x" id="rm-home-x" aria-label="Close">&times;</button></div>
      <div class="result-banner ${won ? 'win' : 'loss'}">
-       <b>${esc(deltaStr)}</b>
+       <b>${deltaStr}</b>
        <span>${esc(REASON_LABEL[dState.reason] || '')} · ${dur}${esc(eloTxt)}</span>
      </div>
      ${chartHtml}
+     ${!dBot && dState.me ? eloProgressHtml(dState.me.elo) : ''}
      <div class="stat-grid">
        <div class="stat-tile"><b>${h2hYou} – ${h2hOpp}</b><span>Score</span></div>
        <div class="stat-tile"><b>${dState.me.mistakes}/3</b><span>You</span></div>
@@ -942,12 +971,20 @@ function openDuelResultModal() {
        <button class="pri" id="rm-same">${stake ? `Rematch (${fmtCoins(stake)})` : 'Rematch'}</button>
        <button class="btn-ghost" id="rm-double">${stake ? `2× (${fmtCoins(stake * 2)})` : '2×'}</button>
      </div>
+     ${!dBot && dState.kind === 'quick' ? '<button class="btn-ghost" id="rm-next" style="width:100%">Next Match</button>' : ''}
      <button class="btn-ghost" id="rm-leave" style="width:100%">Lobby</button>`,
     { dismissable: false }
   );
 
   $('#rm-same').onclick = () => { if (dBot) { closeModal(); return startBotDuel(dState.diff); } duelTx({ t: 'rematch', double: false }); };
   $('#rm-double').onclick = () => { if (dBot || !stake) return; duelTx({ t: 'rematch', double: true }); };
+  const nextBtn = $('#rm-next');
+  if (nextBtn) nextBtn.onclick = () => {
+    const nextStake = dState.stake, nextDiff = dState.diff;
+    closeModal(); duelTx({ t: 'leave' }); dropDuelWs(); dState = null; history.replaceState(0, '', '/');
+    duelStakeSel = nextStake; duelDiffSel = nextDiff;
+    setLobbyTab('1v1'); showOnly('lobby'); startQuickMatch();
+  };
   const goHome = () => {
     closeModal();
     if (dBot) { stopBot(); dState = null; showOnly('lobby'); return; }
@@ -968,9 +1005,9 @@ function updateRematchButtons() {
   if (oppLeft) { st.hidden = false; st.textContent = 'Left'; }
   else if (dState.rematch) {
     const byMe = dState.rematch.slot === dState.you;
-    const lbl = dState.rematch.stake ? `🪙 ${fmtCoins(dState.rematch.stake)}` : 'Free';
+    const lbl = dState.rematch.stake ? `${COIN_ICO} ${fmtCoins(dState.rematch.stake)}` : 'Free';
     st.hidden = false;
-    st.textContent = byMe ? `Waiting · ${lbl}` : `Opp: ${lbl}`;
+    st.innerHTML = byMe ? `Waiting · ${lbl}` : `Opp: ${lbl}`;
   } else { st.hidden = true; st.textContent = ''; }
 }
 
@@ -1106,7 +1143,7 @@ function syncDailyCard() {
     $('#daily-share').hidden = false;
   } else {
     $('#daily-meta').textContent = d.diff;
-    $('#daily-play').textContent = 'Play Daily';
+    $('#daily-play').textContent = 'Play';
     $('#daily-share').hidden = true;
   }
 }
@@ -1242,7 +1279,7 @@ function renderSolo(silentUnits = false) {
   $('#s-title').textContent = solo.daily ? `DAILY #${solo.daily.number}` : 'SOLO';
   $('#s-diff').textContent = solo.diff;
   $('#s-tm').textContent = fmtTime(solo.elapsedMs);
-  $('#s-nt').textContent = 'Notes: ' + (sNoteMode ? 'on' : 'off');
+  $('#s-nt').textContent = sNoteMode ? 'Notes ●' : 'Notes';
   $('#s-nt').classList.toggle('on', sNoteMode);
   $('#s-fast').classList.toggle('on', sFast);
   $('#s-pad').classList.toggle('notes-on', sNoteMode);
@@ -1314,7 +1351,11 @@ function wireEvents() {
   $$('.snd-btn').forEach(b => b.onclick = () => { toggleMute(); syncSoundButtons(); });
 
   $$('#mode-tabs button').forEach(b => b.onclick = () => setLobbyTab(b.dataset.tab));
-  $$('#duel-stakes button').forEach(b => b.onclick = () => { duelStakeSel = +b.dataset.v; syncStakeButtons(); fetchQueueCounts(); });
+  $$('#duel-stakes button').forEach(b => b.onclick = () => {
+    duelStakeSel = +b.dataset.v;
+    try { localStorage.setItem('stLastStake', String(duelStakeSel)); } catch {}
+    syncStakeButtons(); fetchQueueCounts();
+  });
   $$('#duel-diff button').forEach(b => b.onclick = () => { duelDiffSel = b.dataset.v; $$('#duel-diff button').forEach(x => x.classList.toggle('on', x === b)); fetchQueueCounts(); });
   $('#q-start').onclick = startQuickMatch;
   $('#q-cancel').onclick = cancelQueue;
@@ -1332,7 +1373,14 @@ function wireEvents() {
   $('#d-er').onclick = duelErase;
   $('#d-nt').onclick = () => { dNoteMode = !dNoteMode; sfx.select(); renderDuel(); };
   $('#d-fast').onclick = () => { dFast = !dFast; if (!dFast) dArmed = 0; sfx.select(); renderDuel(); };
+  $('#d-em-toggle').onclick = e => { e.stopPropagation(); $('#d-emotes').hidden = !$('#d-emotes').hidden; };
+  document.addEventListener('click', () => {
+    const ce = $('#c-emotes'), de = $('#d-emotes');
+    if (ce) ce.hidden = true;
+    if (de) de.hidden = true;
+  });
   $$('#d-emotes button').forEach(b => b.onclick = () => {
+    $('#d-emotes').hidden = true;
     if (dBot) {
       showEmote($('#d-board-wrap'), 'You', b.dataset.em);
       setTimeout(() => dBot && showEmote($('#d-board-wrap'), dState.opp.name, ['gg', 'nice', 'close'][Math.random() * 3 | 0]), 800);
@@ -1346,7 +1394,7 @@ function wireEvents() {
       stopBot(); dState = null; showOnly('lobby'); return;
     }
     if (dState && dState.phase === 'done') { duelTx({ t: 'leave' }); dropDuelWs(); dState = null; history.replaceState(0, '', '/'); showOnly('lobby'); return; }
-    const label = dState?.stake ? `Forfeit -🪙 ${fmtCoins(dState.stake)}?` : 'Forfeit?';
+    const label = dState?.stake ? `Forfeit -${fmtCoins(dState.stake)} coins?` : 'Forfeit?';
     if (!(await modalConfirm(label, { confirmText: 'Forfeit', danger: true }))) return;
     duelTx({ t: 'forfeit' });
   };

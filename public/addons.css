@@ -2,6 +2,23 @@
    1v1 Duel screen (with blind 9x9 silhouette), Solo mode, modals & toasts.
    All corner geometry uses the reusable squircle.css / squircle.js standard. */
 
+/* --- Global Accessibility: focus-visible & reduced motion --- */
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
+
+/* --- Unified Button Elevation (shadow ONLY on primary CTAs & main surfaces) --- */
+button{box-shadow:none;border:1px solid var(--ln)}
+button.pri{border-color:var(--ac);box-shadow:var(--shadow)}
+.btn-ghost{background:var(--paper);border:1px solid var(--ln);box-shadow:none;color:var(--ink)}
+.btn-ghost:hover{border-color:var(--ac)}
+.seg button{border:1px solid var(--ln)}
+
 /* --- Shared UI/UX fix: Notes Mode Typography Switch --- */
 .c{
   font-family:'Source Sans 3','Source Sans Pro',system-ui,sans-serif;
@@ -43,8 +60,10 @@
   #pad button,.pad button{height:60px;font-size:32px}
   #pad.notes-on button,.pad.notes-on button{font-size:24px}
 }
-#tools.tools-4{grid-template-columns:repeat(4,1fr)}
-#tools.tools-4 button,.tools button{padding:9px 4px;font-size:12px;white-space:nowrap}
+#tools.tools-4,.tools.tools-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+#tools.tools-5,.tools.tools-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+#tools button,.tools button{padding:8px 3px;font-size:12px;white-space:nowrap;min-width:0}
+#tools.tools-5 button,.tools.tools-5 button{font-size:11px;padding:8px 2px}
 #tools button:disabled,.tools button:disabled{opacity:.4;pointer-events:none}
 #nt.on,#d-nt.on,#s-nt.on{
   background:var(--ac);
@@ -53,15 +72,16 @@
   box-shadow:0 0 0 2px var(--peer);
 }
 
-/* --- Compact Top Bar (Wallet / Leaderboard / Profile) --- */
+/* --- Safe viewport centering for Top Bar + Lobby (no 100vw scrollbar overflow) --- */
 #top-bar{
-  max-width:400px;
-  margin:14px auto 0;
-  padding:0 4px;
+  width:min(100%,400px);
+  margin:auto auto 10px;
+  padding:0;
   display:flex;
   align-items:center;
   flex-wrap:wrap;
   gap:5px;
+  flex-shrink:0;
 }
 #top-bar .tb-btn{
   --sq-r:var(--sq-pill);
@@ -89,10 +109,14 @@
   font-size:11px;font-weight:700;
 }
 
-#lobby{margin:10px auto 28px}
+#lobby{
+  width:min(100%,400px);
+  margin:0 auto auto;
+  flex-shrink:0;
+}
 @media(max-width:420px){
-  #top-bar{margin:10px 10px 0;max-width:none}
-  #lobby{margin:10px 10px 24px;max-width:none;padding:18px}
+  #top-bar{width:100%;margin:auto auto 10px}
+  #lobby{width:100%;margin:0 auto auto;padding:18px}
 }
 
 /* --- Mode Tabs inside Lobby Card --- */
@@ -177,9 +201,51 @@
 .queue-title{font-family:'Lora',Georgia,serif;font-weight:700;font-size:16px}
 .queue-meta{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums;font-weight:600}
 
+/* --- Clean 2-Row Co-op Top Header --- */
+#top.top-2row{display:grid;gap:6px;width:100%}
+.top-info{display:flex;align-items:center;gap:8px;width:100%;flex-wrap:wrap}
+.top-info .code-box{margin-right:auto}
+#top .emote-pop-menu{bottom:auto;top:calc(100% + 6px);left:0;right:auto}
+.top-actions{display:flex;align-items:center;gap:5px;width:100%;flex-wrap:wrap}
+.top-actions button,.top-actions .vc-btn{min-height:32px;padding:5px 9px;font-size:12px}
+.top-actions #leave{margin-left:auto}
+
+/* --- Compact Daily Strip inside Lobby --- */
+.daily-strip{
+  --sq-r:var(--sq-md);
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;background:var(--paper);border:1.5px solid var(--ac);
+}
+.daily-strip-info{display:flex;align-items:baseline;gap:8px;flex:1;min-width:0}
+.daily-strip-info b{font-family:'Lora',Georgia,serif;font-size:14px}
+.daily-strip-info span{font-size:12px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
+.daily-strip button{padding:5px 10px;font-size:12px;min-height:30px}
+
+/* --- Collapsed Emote Popover --- */
+.emote-anchor{position:relative;display:inline-flex}
+.mini-pill-btn{--sq-r:var(--sq-pill);padding:3px 9px;font-size:11px;min-height:24px}
+.emote-pop-menu{
+  --sq-r:var(--sq-md);
+  position:absolute;bottom:calc(100% + 6px);right:0;
+  display:flex;gap:4px;padding:5px;
+  background:var(--paper2);border:1px solid var(--ln2);
+  box-shadow:var(--shadow);z-index:40;white-space:nowrap;
+}
+.emote-pop-menu button{padding:5px 8px;font-size:12px;min-height:28px;border:1px solid var(--ln);background:var(--paper)}
+.emote-pop-menu button:hover{border-color:var(--ac);background:var(--peer)}
+.fast-btn{gap:3px}
+.fast-btn span{font-size:11px;font-weight:700}
+
+/* --- Elo Tier Progress Bar --- */
+.elo-prog{display:grid;gap:4px}
+.elo-prog-head{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+
 /* --- 1v1 Duel & Solo Game Shells --- */
-.game-shell{width:var(--bs);margin:8px auto 20px;display:grid;gap:10px}
-.g-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.game-shell{width:min(100%,var(--bs));margin:auto;display:grid;gap:10px;padding:4px 0;flex-shrink:0}
+#g{width:min(100%,var(--bs));margin:auto;flex-shrink:0}
+#top{gap:6px}
+#top button,#vc-wrap button{min-height:32px;padding:6px 10px;font-size:12px}
+.g-top{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .g-top b{font-family:'Lora',Georgia,serif;letter-spacing:.12em;margin-right:auto;font-size:16px}
 .g-top span{color:var(--ink2);font-size:13px;font-variant-numeric:tabular-nums;font-weight:600}
 .g-top button{font-size:13px;padding:7px 11px}
@@ -319,16 +385,34 @@
 .vs-box small{color:var(--ink2);font-size:11px;font-weight:600}
 
 @media(min-width:860px){
+  #g{
+    width:auto;
+    max-width:100%;
+    grid-template-columns:var(--bs) 340px;
+    justify-content:center;
+    align-items:start;
+    align-content:center;
+    gap:10px 28px;
+    margin:auto;
+    padding:4px 0;
+  }
   .game-shell.active-duel,.game-shell.active-solo{
     width:auto;
+    max-width:100%;
     grid-template-columns:var(--bs) 340px;
     justify-content:center;
     gap:10px 28px;
-    align-content:start;
+    align-content:center;
+    margin:auto;
+    padding:4px 0;
+  }
+  .game-shell:not(.active-duel):not(.active-solo){
+    width:min(100%,420px);
+    margin:auto;
   }
   .game-shell.active-duel .board-wrap,
   .game-shell.active-solo .board-wrap{
-    grid-column:1;grid-row:1/9;
+    grid-column:1;grid-row:1/12;
   }
   .game-shell.active-duel .g-top,
   .game-shell.active-duel .opp-card,
@@ -452,11 +536,12 @@
   .countdown-ov,.opp-card,.mini-board,.opp-tag,.prog-bar,.prog-fill,
   .duel-lobby,.vs-box,.modal-card,.stat-tile,.bonus-row,.lb-row,
   .result-banner,.toast,#tb-avatar,.code-box b,.vc-btn,.spectator-banner,
-  .review-card,.review-badge,.contrib-bar,.review-row,.dot,.badge-win,.badge-out{
+  .review-card,.review-badge,.contrib-bar,.review-row,.dot,.badge-win,.badge-out,
+  .daily-strip,.emote-pop-menu,.mini-pill-btn{
     corner-shape:squircle;
     border-radius:calc(var(--sq-r, var(--sq-sm)) * 1.28);
   }
-  #top-bar .tb-btn,.pot-pill,.opp-tag,.prog-bar,.prog-fill,.chip,.review-badge{
+  #top-bar .tb-btn,.pot-pill,.opp-tag,.prog-bar,.prog-fill,.chip,.review-badge,.mini-pill-btn{
     corner-shape:squircle;
     border-radius:9999px;
   }
@@ -473,6 +558,7 @@ html.sq-fallback .stat-tile,html.sq-fallback .bonus-row,html.sq-fallback .lb-row
 html.sq-fallback .result-banner,html.sq-fallback .toast,html.sq-fallback #tb-avatar,
 html.sq-fallback .code-box b,html.sq-fallback .vc-btn,html.sq-fallback .spectator-banner,
 html.sq-fallback .review-card,html.sq-fallback .review-badge,html.sq-fallback .contrib-bar,
-html.sq-fallback .review-row,html.sq-fallback .dot,html.sq-fallback .badge-win,html.sq-fallback .badge-out{
+html.sq-fallback .review-row,html.sq-fallback .dot,html.sq-fallback .badge-win,html.sq-fallback .badge-out,
+html.sq-fallback .daily-strip,html.sq-fallback .emote-pop-menu,html.sq-fallback .mini-pill-btn{
   border-radius:0!important;
 }

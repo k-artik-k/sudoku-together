@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#d4c5a9">
 <script>document.documentElement.dataset.theme=localStorage.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")</script>
 <title>Sudoku Together</title>
@@ -8,9 +8,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Lora:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./squircle.css">
-<link rel="stylesheet" href="./addons.css">
-<link rel="stylesheet" href="./skins.css">
 <style>
 :root{
   --bs:min(100vw - 20px,480px);
@@ -46,6 +43,7 @@ body{
   display:flex;
   flex-direction:column;
   align-items:center;
+  padding:12px 10px;
   box-sizing:border-box;
 }
 [hidden]{display:none!important}
@@ -274,26 +272,33 @@ input:focus,select:focus{outline:none;border-color:var(--ac)}
 
 @media(min-width:860px){
   :root{--bs:min(100vh - 120px,560px,100vw - 400px)}
-  #g{width:auto;grid-template-columns:var(--bs) 340px;justify-content:center;gap:10px 28px;align-content:start;margin:auto;padding:16px 0}
-  #g>:not(#board){grid-column:2}
-  #board{grid-column:1;grid-row:1/8}
+  #g{width:auto;grid-template-columns:var(--bs) 340px;justify-content:center;gap:10px 28px;align-content:center;margin:auto;padding:16px 0}
+  #g>:not(#board-shell){grid-column:2}
+  #board-shell{grid-column:1;grid-row:1/12;width:var(--bs);height:var(--bs);align-self:center}
   #pad{grid-template-columns:repeat(3,1fr)}
   #pad button{height:60px;font-size:36px}
 }
+.ico{width:15px;height:15px;display:inline-block;vertical-align:-2px;flex-shrink:0}
+.snd-btn{display:inline-flex;align-items:center;justify-content:center}
+.fast-btn{display:inline-flex;align-items:center;justify-content:center}
 .th{display:grid;place-items:center;padding:8px 10px}
 .th svg{width:18px;height:18px}
 #top .th{padding:7px 9px}
 .logo .th{margin-left:auto}
 select option{background:var(--paper2);color:var(--ink)}
-</style></head><body>
+</style>
+<link rel="stylesheet" href="./squircle.css">
+<link rel="stylesheet" href="./addons.css">
+<link rel="stylesheet" href="./skins.css">
+</head><body>
 <div id="off" hidden>Reconnecting…</div>
 
 <div id="top-bar">
-  <button class="tb-btn" id="tb-coins" aria-label="Wallet">🪙 <span id="tb-coins-val">—</span></button>
-  <button class="tb-btn" id="tb-streak" aria-label="Streak" hidden>🔥 <span id="tb-streak-val">0</span></button>
-  <button class="tb-btn" id="tb-shop" aria-label="Shop">🛍️</button>
-  <button class="tb-btn" id="tb-lb" aria-label="Leaderboard">🏆</button>
-  <button class="tb-btn snd-btn" aria-label="Sound">🔊</button>
+  <button class="tb-btn" id="tb-coins" aria-label="Wallet"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5a2.5 2.5 0 0 0 2.5 1.5"/></svg> <span id="tb-coins-val">—</span></button>
+  <button class="tb-btn" id="tb-streak" aria-label="Streak" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2s5 5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-5 2.5-6.5.5 2 1.5 2.5 2.5 2.5 0-2-.5-4 0-6z"/></svg> <span id="tb-streak-val">0</span></button>
+  <button class="tb-btn" id="tb-shop" aria-label="Shop"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></button>
+  <button class="tb-btn" id="tb-lb" aria-label="Leaderboard"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg></button>
+  <button class="tb-btn snd-btn" aria-label="Sound"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
   <button class="tb-btn" id="tb-profile" aria-label="Profile"><span id="tb-avatar-slot"></span><span id="tb-name">Guest</span></button>
 </div>
 
@@ -312,6 +317,11 @@ select option{background:var(--paper2);color:var(--ink)}
     <span class="logo-text">Sudoku Together</span>
     <button class="th" aria-label="Toggle dark mode"></button>
   </div>
+  <div id="daily-strip" class="daily-strip">
+    <div class="daily-strip-info"><b id="daily-title">Daily</b><span id="daily-meta"></span></div>
+    <button class="btn-ghost" id="daily-share" hidden>Share</button>
+    <button class="btn-ghost" id="daily-play">Play</button>
+  </div>
   <div class="mode-tabs" id="mode-tabs" role="tablist">
     <button class="on" data-tab="coop" role="tab">Co-op</button>
     <button data-tab="1v1" role="tab">1v1 Duel</button>
@@ -320,19 +330,19 @@ select option{background:var(--paper2);color:var(--ink)}
 
   <div class="pane" data-pane="coop">
     <label>Name</label>
-    <div class="row"><input id="name" maxlength="18" placeholder="Name"><button id="dice" style="width:80px">↺</button></div>
+    <div class="row"><input id="name" maxlength="18" placeholder="Name"><button id="dice" class="btn-ghost" style="width:64px" aria-label="Random name">↺</button></div>
     <label>Players</label><div class="seg" id="mx" data-v="4"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4" class="on">4</button></div>
     <label>Difficulty</label><div class="seg" id="df" data-v="easy"><button data-v="easy" class="on">Easy</button><button data-v="medium">Med</button><button data-v="hard">Hard</button><button data-v="expert">Expert</button></div>
     <button class="pri" id="create">Create Room</button>
     <div class="or-divider">or</div>
-    <div class="row"><input id="jc" maxlength="4" placeholder="Code" style="text-transform:uppercase"><button id="join" class="pri" style="width:80px">Join</button></div>
+    <div class="row"><input id="jc" maxlength="4" placeholder="Code" style="text-transform:uppercase"><button id="join" class="btn-ghost" style="width:80px">Join</button></div>
   </div>
 
   <div class="pane" data-pane="1v1" hidden>
     <label>Stake</label>
     <div class="stakes" id="duel-stakes">
-      <button data-v="0">Free</button>
-      <button data-v="100" class="on">100</button>
+      <button data-v="0" class="on">Free</button>
+      <button data-v="100">100</button>
       <button data-v="200">200</button>
       <button data-v="500">500</button>
       <button data-v="1000">1000</button>
@@ -344,13 +354,12 @@ select option{background:var(--paper2);color:var(--ink)}
       <button data-v="hard">Hard</button>
       <button data-v="expert">Expert</button>
     </div>
-    <div id="duel-controls" style="display:grid;gap:12px">
+    <div id="duel-controls" style="display:grid;gap:10px">
       <button class="pri" id="q-start">Quick Match</button>
       <div class="meta-line" id="q-waiting-hint" hidden></div>
       <div class="or-divider">or</div>
-      <button class="btn-ghost" id="duel-create">Create Private Duel</button>
-      <div class="row"><input id="duel-jc" maxlength="4" placeholder="Code" style="text-transform:uppercase"><button id="duel-join" class="pri" style="width:80px">Join</button></div>
-      <button class="btn-ghost" id="q-bot" style="width:100%">Practice vs Bot</button>
+      <div class="row"><button class="btn-ghost" id="duel-create" style="flex:1">Private Duel</button><button class="btn-ghost" id="q-bot" style="flex:1">vs Bot</button></div>
+      <div class="row"><input id="duel-jc" maxlength="4" placeholder="Code" style="text-transform:uppercase"><button id="duel-join" class="btn-ghost" style="width:80px">Join</button></div>
     </div>
     <div id="queue-panel" class="queue-box" hidden>
       <svg class="queue-spin" viewBox="0 0 24 24" fill="none"><path d="M12 2a10 10 0 0 1 10 10" stroke="var(--ac)" stroke-width="3" stroke-linecap="round"/><path d="M12 22A10 10 0 0 1 2 12" stroke="var(--ln)" stroke-width="3" stroke-linecap="round" opacity=".5"/></svg>
@@ -361,13 +370,6 @@ select option{background:var(--paper2);color:var(--ink)}
   </div>
 
   <div class="pane" data-pane="solo" hidden>
-    <div class="daily-card" id="daily-card">
-      <div class="daily-row"><b id="daily-title">Daily</b><span id="daily-meta"></span></div>
-      <div class="row">
-        <button class="pri" id="daily-play" style="flex:1">Play Daily</button>
-        <button class="btn-ghost" id="daily-share" hidden>Share</button>
-      </div>
-    </div>
     <label>Difficulty</label>
     <div class="seg" id="solo-diff">
       <button data-v="easy" class="on">Easy</button>
@@ -385,35 +387,42 @@ select option{background:var(--paper2);color:var(--ink)}
 </div>
 
 <div id="g" hidden>
-  <div id="top">
-    <div class="code-box"><b id="code"></b></div>
-    <span id="tm">0:00</span>
-    <span id="diff"></span>
-    <span id="err"></span>
-    <div id="vc-wrap">
-      <button id="vc-btn" class="vc-btn" title="Voice">Voice</button>
-      <button id="vc-mute" class="vc-btn" hidden title="Mute">Mute</button>
-      <button id="vc-leave" class="vc-btn vc-danger" hidden title="Disconnect">Leave VC</button>
+  <div id="top" class="top-2row">
+    <div class="top-info">
+      <div class="code-box"><b id="code"></b></div>
+      <span id="tm">0:00</span>
+      <span id="diff"></span>
+      <span id="err"></span>
     </div>
-    <button id="review-reopen-btn" style="font-size:13px;padding:7px 12px" hidden>Review</button>
-    <button class="snd-btn" aria-label="Sound">🔊</button>
-    <button class="th" aria-label="Toggle dark mode"></button>
-    <button id="inv">Invite</button>
-    <button id="leave">Leave</button>
+    <div class="top-actions">
+      <div id="vc-wrap">
+        <button id="vc-btn" class="vc-btn" title="Voice">Voice</button>
+        <button id="vc-mute" class="vc-btn" hidden title="Mute">Mute</button>
+        <button id="vc-leave" class="vc-btn vc-danger" hidden title="Disconnect">Leave VC</button>
+      </div>
+      <button id="review-reopen-btn" class="btn-ghost" hidden>Review</button>
+      <div class="emote-anchor">
+        <button id="c-em-toggle" class="btn-ghost" aria-label="React">React</button>
+        <div class="emote-pop-menu" id="c-emotes" hidden>
+          <button data-em="gg">GG</button>
+          <button data-em="nice">Nice</button>
+          <button data-em="close">Close!</button>
+          <button data-em="again">Again!</button>
+        </div>
+      </div>
+      <button class="snd-btn btn-ghost" aria-label="Sound"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+      <button class="th btn-ghost" aria-label="Toggle dark mode"></button>
+      <button id="inv" class="btn-ghost">Invite</button>
+      <button id="leave" class="btn-ghost">Leave</button>
+    </div>
   </div>
   <div id="pl"></div>
   <div id="spectator-msg" class="spectator-banner" hidden>5/5 · Spectating</div>
-  <div id="board-shell" style="position:relative"><div id="board"></div></div>
+  <div id="board-shell" style="position:relative"><div id="board" role="grid" aria-label="Co-op Sudoku board"></div></div>
   <div id="done" hidden></div>
-  <div id="tools" style="grid-template-columns:repeat(5,1fr)"><button id="undo" disabled>Undo</button><button id="er">Erase</button><button id="nt">Notes</button><button id="c-fast" class="fast-btn" title="Digit-first">⚡</button><button id="hi">Hint <span class="hint-count">5</span></button></div>
+  <div id="tools" class="tools-5"><button id="undo" class="btn-ghost" disabled>Undo</button><button id="er" class="btn-ghost">Erase</button><button id="nt" class="btn-ghost">Notes</button><button id="c-fast" class="fast-btn btn-ghost" title="Digit-first" aria-label="Fast digit-first"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Fast</span></button><button id="hi" class="btn-ghost">Hint <span class="hint-count">5</span></button></div>
   <div id="pad"></div>
-  <div class="emote-bar" id="c-emotes">
-    <button data-em="gg">GG</button>
-    <button data-em="nice">Nice</button>
-    <button data-em="close">Close!</button>
-    <button data-em="again">Again!</button>
-  </div>
-  <div class="row bot-row"><button id="nw">New puzzle</button></div>
+  <div class="row bot-row"><button id="nw" class="btn-ghost" style="width:100%">New puzzle</button></div>
 </div>
 
 <div id="audio-sink" hidden></div>
@@ -447,7 +456,7 @@ select option{background:var(--paper2);color:var(--ink)}
     <span class="pot-pill" id="d-pot">Free Duel</span>
     <span id="d-tm">0:00</span>
     <span id="d-diff"></span>
-    <button class="snd-btn" aria-label="Sound">🔊</button>
+    <button class="snd-btn" aria-label="Sound"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
     <button class="th" aria-label="Toggle dark mode"></button>
     <button id="d-leave">Forfeit</button>
   </div>
@@ -488,27 +497,32 @@ select option{background:var(--paper2);color:var(--ink)}
     </div>
 
     <div class="board-wrap" id="d-board-wrap">
-      <div class="board-grid" id="d-board"></div>
+      <div class="board-grid" id="d-board" role="grid" aria-label="1v1 Sudoku board"></div>
       <div class="countdown-ov" id="d-cd" hidden><div class="countdown-num" id="d-cd-num">3</div></div>
     </div>
 
     <div class="status-strip">
       <span style="display:inline-flex;align-items:center;gap:6px"><span id="d-h2h">0 – 0</span><span class="combo-chip" id="d-combo" hidden>3×</span></span>
-      <span style="display:inline-flex;align-items:center;gap:6px">Mistakes <span class="mistake-dots" id="d-my-dots"></span></span>
+      <span style="display:inline-flex;align-items:center;gap:8px">
+        <span class="emote-anchor">
+          <button id="d-em-toggle" class="btn-ghost mini-pill-btn" aria-label="React">React</button>
+          <div class="emote-pop-menu" id="d-emotes" hidden>
+            <button data-em="gg">GG</button>
+            <button data-em="nice">Nice</button>
+            <button data-em="close">Close!</button>
+            <button data-em="again">Again!</button>
+          </div>
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:5px"><span class="mistake-dots" id="d-my-dots"></span></span>
+      </span>
     </div>
-    <div class="tools" style="grid-template-columns:repeat(4,1fr)">
-      <button id="d-undo" disabled>Undo</button>
-      <button id="d-er">Erase</button>
-      <button id="d-nt">Notes: off</button>
-      <button id="d-fast" class="fast-btn" title="Digit-first">⚡</button>
+    <div class="tools tools-4">
+      <button id="d-undo" class="btn-ghost" disabled>Undo</button>
+      <button id="d-er" class="btn-ghost">Erase</button>
+      <button id="d-nt" class="btn-ghost">Notes</button>
+      <button id="d-fast" class="fast-btn btn-ghost" title="Digit-first" aria-label="Fast digit-first"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Fast</span></button>
     </div>
     <div class="pad" id="d-pad"></div>
-    <div class="emote-bar" id="d-emotes">
-      <button data-em="gg">GG</button>
-      <button data-em="nice">Nice</button>
-      <button data-em="close">Close!</button>
-      <button data-em="again">Again!</button>
-    </div>
   </div>
 </div>
 
@@ -517,29 +531,29 @@ select option{background:var(--paper2);color:var(--ink)}
     <b id="s-title">SOLO</b>
     <span id="s-tm">0:00</span>
     <span id="s-diff">easy</span>
-    <button class="snd-btn" aria-label="Sound">🔊</button>
-    <button class="th" aria-label="Toggle dark mode"></button>
-    <button id="s-back">Lobby</button>
+    <button class="snd-btn btn-ghost" aria-label="Sound"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+    <button class="th btn-ghost" aria-label="Toggle dark mode"></button>
+    <button id="s-back" class="btn-ghost">Lobby</button>
   </div>
   <div class="status-strip">
     <span id="s-mistake-wrap">0</span>
     <span class="combo-chip" id="s-combo" hidden>3×</span>
   </div>
   <div class="board-wrap">
-    <div class="board-grid" id="s-board"></div>
+    <div class="board-grid" id="s-board" role="grid" aria-label="Solo Sudoku board"></div>
   </div>
   <div id="s-done" style="padding:14px;background:var(--ac);color:var(--on-ac);font-family:'Lora',Georgia,serif;font-weight:700;text-align:center;font-size:16px" hidden></div>
-  <div class="tools" id="s-tools" style="grid-template-columns:repeat(5,1fr)">
-    <button id="s-undo" disabled>Undo</button>
-    <button id="s-er">Erase</button>
-    <button id="s-nt">Notes: off</button>
-    <button id="s-fast" class="fast-btn" title="Digit-first">⚡</button>
-    <button id="s-hi">Hint <span class="hint-count">5</span></button>
+  <div class="tools tools-5" id="s-tools">
+    <button id="s-undo" class="btn-ghost" disabled>Undo</button>
+    <button id="s-er" class="btn-ghost">Erase</button>
+    <button id="s-nt" class="btn-ghost">Notes</button>
+    <button id="s-fast" class="fast-btn btn-ghost" title="Digit-first" aria-label="Fast digit-first"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Fast</span></button>
+    <button id="s-hi" class="btn-ghost">Hint <span class="hint-count">5</span></button>
   </div>
   <div class="pad" id="s-pad"></div>
   <div class="row bot-row">
     <select id="s-nd"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option><option value="expert">Expert</option></select>
-    <button id="s-nw">New puzzle</button>
+    <button id="s-nw" class="btn-ghost">New puzzle</button>
   </div>
 </div>
 
@@ -572,7 +586,7 @@ async function toggleVoice(){
 
 async function joinVoice(){
   try{
-    $('#vc-btn').textContent='⏳ Connecting…';
+    $('#vc-btn').textContent='Connecting…';
     localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
     inVoice=true;isMuted=false;
     setupLocalAudioMeter(localStream);
@@ -891,7 +905,7 @@ function draw(){
   $('#done').hidden=!S.done;
   if(S.done){
     showReviewModal();
-    const mvpHtml=S.mvp&&S.mvp.length?'<div class="mvp-row">'+S.mvp.map((m,idx)=>'<span class="mvp-pill">'+(idx==0&&m.count>0?'👑 ':'')+esc(m.name)+' · '+m.count+'</span>').join('')+'</div>':'';
+    const mvpHtml=S.mvp&&S.mvp.length?'<div class="mvp-row">'+S.mvp.map((m,idx)=>'<span class="mvp-pill">'+(idx==0&&m.count>0?'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-11-5 5-3-6-3 6-5-5-2 11z"/></svg> ':'')+esc(m.name)+' · '+m.count+'</span>').join('')+'</div>':'';
     const heading=S.endReason==='solved'?'Solved · '+fmt(S.done-S.t0):'5/5 · '+fmt(S.done-S.t0);
     $('#done').innerHTML=heading+mvpHtml+'<button id="done-view-btn" class="btn-ghost" style="width:100%;font-size:13px;padding:6px">Review</button>';
     $('#done-view-btn').onclick=()=>$('#review-modal').hidden=false;
@@ -901,7 +915,7 @@ function draw(){
     $('#review-modal').hidden=true;
     $('#review-reopen-btn').hidden=true;
   }
-  $('#nt').textContent='Notes: '+(nm?'on':'off');$('#nt').classList.toggle('on',nm);
+  $('#nt').textContent=nm?'Notes ●':'Notes';$('#nt').classList.toggle('on',nm);
   $('#c-fast').classList.toggle('on',cFast);
   $('#pad').classList.toggle('notes-on',nm);
   $('#undo').disabled=!undoStack.length||!!S.done;
@@ -992,7 +1006,8 @@ function dig(d,note){
   if(S.values[sel]!=d){undoStack.push({i:sel,val:S.values[sel],note:notes[sel],isNote:false});if(window.stSfx)window.stSfx.place(1);put(sel,d)}
 }
 $('#c-fast').onclick=()=>{cFast=!cFast;if(!cFast)cArmed=0;draw()};
-document.querySelectorAll('#c-emotes button').forEach(b=>b.onclick=()=>tx({t:'emote',id:b.dataset.em}));
+$('#c-em-toggle').onclick=e=>{e.stopPropagation();const m=$('#c-emotes');m.hidden=!m.hidden};
+document.querySelectorAll('#c-emotes button').forEach(b=>b.onclick=()=>{tx({t:'emote',id:b.dataset.em});$('#c-emotes').hidden=true});
 function erase(){
   if(!S||sel<0||S.puzzle[sel]||S.done)return;
   if(S.values[sel]&&S.wrong.includes(sel))tx({t:'erase',c:sel});
