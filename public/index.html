@@ -387,6 +387,17 @@ select option{background:var(--paper2);color:var(--ink)}
 </div>
 
 <div id="g" hidden>
+  <div id="coop-lobby" class="duel-lobby" hidden>
+    <div class="meta-line">Co-op Room</div>
+    <button type="button" class="code-copy-btn duel-code-big" id="cl-code" title="Copy code">----</button>
+    <div class="meta-line" id="cl-meta">easy · 1/4</div>
+    <div class="coop-seats" id="cl-seats"></div>
+    <div class="row">
+      <button class="btn-ghost" id="cl-inv" style="flex:1">Invite</button>
+      <button class="btn-ghost" id="cl-leave">Leave</button>
+    </div>
+    <button class="pri" id="cl-start">Start</button>
+  </div>
   <div id="top" class="top-2row">
     <div class="top-info">
       <div class="code-box"><b id="code"></b></div>
@@ -463,7 +474,7 @@ select option{background:var(--paper2);color:var(--ink)}
 
   <div id="duel-lobby-view" class="duel-lobby">
     <div class="meta-line">1v1 Duel</div>
-    <div class="duel-code-big" id="dl-code">----</div>
+    <button type="button" class="code-copy-btn duel-code-big" id="dl-code" title="Copy code">----</button>
     <div style="font-size:14px;font-weight:700" id="dl-stake">Free</div>
     <div class="meta-line"><span id="dl-diff">medium</span> · 3/3</div>
     <div class="vs-row">
@@ -866,6 +877,37 @@ for(let i=0;i<81;i++){
 for(let d=1;d<10;d++){const b=document.createElement('button');b.textContent=d;b.dataset.d=d;b.onclick=()=>{if(cFast){cArmed=cArmed===d?0:d;draw();return}dig(d)};$('#pad').append(b)}
 
 function draw(){
+  const waiting = S.started === false;
+  $('#g').classList.toggle('coop-waiting', waiting);
+  $('#coop-lobby').hidden = !waiting;
+  $('#top').hidden = waiting;
+  $('#pl').hidden = waiting;
+  $('#board-shell').hidden = waiting;
+  $('#tools').hidden = waiting;
+  $('#pad').hidden = waiting;
+  document.querySelector('#g .bot-row').hidden = waiting;
+  if(waiting){
+    $('#spectator-msg').hidden = true;
+    $('#done').hidden = true;
+    $('#cl-code').textContent = S.code;
+    $('#cl-meta').textContent = S.diff + ' · ' + S.players.length + '/' + S.max;
+    const seats = [];
+    for(let s=0;s<S.max;s++){
+      const p = S.players.find(x => x.slot === s);
+      if(p){
+        const isHost = p.slot === S.hostSlot;
+        seats.push('<div class="vs-box ready"><b><i class="dot" style="background:'+COL[p.slot]+';margin-right:6px"></i>'+esc(p.name)+(p.slot===you?' (you)':'')+'</b><small>'+(isHost?'Host':p.on?'Ready':'Offline')+'</small></div>');
+      }else{
+        seats.push('<div class="vs-box"><b>—</b><small>Waiting</small></div>');
+      }
+    }
+    $('#cl-seats').innerHTML = seats.join('');
+    const amHost = you === S.hostSlot;
+    $('#cl-start').disabled = !amHost;
+    $('#cl-start').textContent = amHost ? (S.players.length < 2 ? 'Start Solo' : 'Start ('+S.players.length+'/'+S.max+')') : 'Waiting for host…';
+    $('#tm').textContent = '0:00';
+    return;
+  }
   const v=S.values,bad=new Set(S.wrong),sv=sel>=0?v[sel]:0,ring={},cnt=Array(10).fill(0);
   S.players.forEach(p=>{if(p.slot!=you&&p.on&&p.sel>=0)ring[p.sel]=COL[p.slot]});
   cells.forEach((d,i)=>{
@@ -921,7 +963,7 @@ function draw(){
   $('#undo').disabled=!undoStack.length||!!S.done;
   updateHintBtn();
 }
-setInterval(()=>{if(S)$('#tm').textContent=fmt((S.done||Date.now()+S.skew)-S.t0)},500);
+setInterval(()=>{if(S)$('#tm').textContent=S.started===false?'0:00':fmt((S.done||Date.now()+S.skew)-S.t0)},500);
 
 function showReviewModal(){
   if(!S||!S.done)return;
@@ -1027,6 +1069,10 @@ $('#er').onclick=erase;
 $('#nt').onclick=()=>{const mePlayer=S?S.players.find(p=>p.slot==you):null;if(mePlayer&&mePlayer.errors>=5)return;nm=!nm;draw()};
 $('#hi').onclick=()=>{const mePlayer=S?S.players.find(p=>p.slot==you):null;if(hintsLeft<=0||(mePlayer&&mePlayer.errors>=5))return;hintsLeft--;updateHintBtn();tx({t:'hint',c:sel})};
 $('#nw').onclick=async()=>{if(S.done||await askConfirm('New puzzle?',{confirmText:'Start'}))tx({t:'new',puzzle:generate(S.diff).puzzle})};
+$('#cl-start').onclick=()=>tx({t:'start'});
+$('#cl-code').onclick=()=>{if(!S)return;(navigator.clipboard?navigator.clipboard.writeText(S.code):Promise.reject()).then(()=>{if(window.stToast)window.stToast('Copied','ok')},()=>notify(S.code))};
+$('#cl-inv').onclick=()=>{$('#inv').click()};
+$('#cl-leave').onclick=()=>{$('#leave').click()};
 $('#inv').onclick=()=>{const u=location.origin+'/?room='+S.code;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$('#inv').textContent='Copied';if(window.stToast)window.stToast('Copied','ok')},()=>notify(u));setTimeout(()=>$('#inv').textContent='Invite',1500)};
 $('#leave').onclick=async()=>{if(!(await askConfirm('Leave?',{confirmText:'Leave',danger:true})))return;leaveVoice();tx({t:'leave'});drop();sess=null;S=null;$('#review-modal').hidden=true;$('#review-reopen-btn').hidden=true;$('#done').hidden=true;delete localStorage.sess;history.replaceState(0,'','/');showGame(0)};
 

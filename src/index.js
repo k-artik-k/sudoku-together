@@ -260,7 +260,7 @@ const DAY = 864e5;
 const okPuzzle = p => Array.isArray(p) && p.length === 81 && p.every(v => Number.isInteger(v) && v >= 0 && v <= 9);
 const clueCount = p => p.reduce((n, v) => n + (v ? 1 : 0), 0);
 const solved = p => { if (!okPuzzle(p)) return null; const s = p.slice(); return solve(s, 1, false) === 1 ? s : null; };
-const fresh = (diff, puzzle, solution) => ({ puzzle, solution, values: puzzle.slice(), owners: Array(81).fill(-1), diff, gid: crypto.randomUUID(), t0: Date.now(), done: 0, endReason: '' });
+const fresh = (diff, puzzle, solution) => ({ puzzle, solution, values: puzzle.slice(), owners: Array(81).fill(-1), diff, gid: crypto.randomUUID(), t0: Date.now(), done: 0, endReason: '', started: 1 });
 
 export class Room extends DurableObject {
   socks = new Map(); // player id (coop pid OR duel userId) -> live websocket
@@ -440,9 +440,11 @@ export class Room extends DurableObject {
     const mvp = r.done
       ? r.players.map(p => ({ slot: p.slot, name: p.name, count: counts[p.slot] || 0 })).sort((a, b) => b.count - a.count)
       : [];
+    const hostSlot = r.players.length ? Math.min(...r.players.map(p => p.slot)) : 0;
     return JSON.stringify({
       t: 's', you, code: r.code, max: r.max, diff: r.diff, gid: r.gid, puzzle: r.puzzle, values: r.values, owners: r.owners, solution: r.solution,
       wrong, mvp,
+      started: r.started !== 0, hostSlot,
       players: r.players.map(p => ({
         id: p.id, slot: p.slot, name: p.name, on: this.socks.has(p.id), sel: p.sel,
         errors: p.errors || 0, inVoice: !!p.inVoice, muted: !!p.muted
@@ -466,7 +468,7 @@ export class Room extends DurableObject {
         if (!okPuzzle(m.puzzle) || clueCount(m.puzzle) !== CLUES[diff]) return say({ t: 'e', m: 'Puzzle does not match selected difficulty' });
         const sol = solved(m.puzzle);
         if (!sol) return say({ t: 'e', m: 'Bad puzzle' });
-        r = this.r = { ...fresh(diff, m.puzzle, sol), code, max: [2, 3, 4].includes(+m.max) ? +m.max : 4, players: [] };
+        r = this.r = { ...fresh(diff, m.puzzle, sol), started: 0, t0: 0, code, max: [2, 3, 4].includes(+m.max) ? +m.max : 4, players: [] };
         m.t = 'join';
       }
       if (m.t === 'join') {
@@ -496,11 +498,18 @@ export class Room extends DurableObject {
         for (const p of r.players) { const w = this.socks.get(p.id); if (w) try { w.send(msg); } catch {} }
         return;
       }
-      if (m.t === 'sel') { me.sel = ok ? c : -1; return this.bc(); }
-      else if (m.t === 'erase' && ok && !r.puzzle[c] && !r.done && r.values[c] && r.values[c] !== r.solution[c]) {
+      if (m.t === 'start' && r.started === 0) {
+        const hostSlot = r.players.length ? Math.min(...r.players.map(p => p.slot)) : 0;
+        if (me.slot !== hostSlot) return;
+        r.started = 1;
+        r.t0 = Date.now();
+        this.save(); return this.bc();
+      }
+      if (m.t === 'sel') { if (r.started === 0) return; me.sel = ok ? c : -1; return this.bc(); }
+      else if (m.t === 'erase' && r.started !== 0 && ok && !r.puzzle[c] && !r.done && r.values[c] && r.values[c] !== r.solution[c]) {
         r.values[c] = 0; r.owners[c] = -1;
       }
-      else if (m.t === 'set' && ok && !r.puzzle[c] && !r.done) {
+      else if (m.t === 'set' && r.started !== 0 && ok && !r.puzzle[c] && !r.done) {
         if ((me.errors || 0) >= 5) return;
         const v = m.v | 0; if (v < 0 || v > 9) return;
         if (v && v !== r.solution[c] && v !== r.values[c]) {
@@ -513,7 +522,7 @@ export class Room extends DurableObject {
           }
         }
         r.values[c] = v; r.owners[c] = v ? me.slot : -1;
-      } else if (m.t === 'hint' && !r.done) {
+      } else if (m.t === 'hint' && r.started !== 0 && !r.done) {
         if ((me.errors || 0) >= 5) return;
         const open = r.values.map((v, i) => !r.puzzle[i] && v !== r.solution[i] ? i : -1).filter(i => i >= 0);
         if (!open.length) return;

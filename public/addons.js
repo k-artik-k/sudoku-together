@@ -1364,6 +1364,11 @@ function wireEvents() {
   $('#duel-join').onclick = () => { const c = $('#duel-jc').value.trim().toUpperCase(); window.stJoinByCode(c, code => { $('#jc').value = code; $('#join').click(); }); };
 
   $('#dl-ready').onclick = () => duelTx({ t: 'ready', on: !dState?.me?.ready });
+  $('#dl-code').onclick = () => {
+    if (!dState?.code) return;
+    (navigator.clipboard ? navigator.clipboard.writeText(dState.code) : Promise.reject())
+      .then(() => toast('Copied', 'ok'), () => modalAlert(dState.code, 'Code'));
+  };
   $('#dl-inv').onclick = () => {
     const u = `${location.origin}/?room=${dState.code}`;
     (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Copied', 'ok'), () => modalAlert(u, 'Invite'));
