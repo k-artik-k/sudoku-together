@@ -111,6 +111,7 @@ window.stConfirm = modalConfirm;
 
 // --- API & Account State ---
 let me = null;
+let googleConfigured = false;
 let squircleCtl = null;
 let meReadyPromise = null;
 let duelStakeSel = (() => {
@@ -174,7 +175,10 @@ function setMe(user) {
 async function refreshMe() {
   try {
     const r = await api('/api/me');
-    if (r.ok) setMe(r.user);
+    if (r.ok) {
+      googleConfigured = !!r.googleConfigured;
+      setMe(r.user);
+    }
   } catch {}
   return me;
 }
@@ -350,11 +354,22 @@ async function openShopModal(initialSlot = 'skin') {
   drawShop();
 }
 
-// --- Profile Modal (Google Sign-In hidden for now) ---
+// --- Profile Modal ---
 async function openProfileModal() {
   await ensureMe();
   if (!me) return;
   const freezeTxt = me.streakFreezes ? ` · ❄ ${me.streakFreezes}` : '';
+  const authHtml = me.isGuest
+    ? (googleConfigured
+        ? `<button class="google-btn" id="m-google">
+             <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.5 5.5 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.2 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.2a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A11.9 11.9 0 0 0 12 0 12 12 0 0 0 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z"/></svg>
+             Continue with Google
+           </button>`
+        : '')
+    : `<div class="bonus-row">
+         <div><b>Google</b></div>
+         <button class="btn-ghost" id="m-logout">Sign out</button>
+       </div>`;
   const card = openModal(
     `<div class="modal-head"><h2>Profile</h2>${tierBadgeHtml(me.tier)}<button class="modal-x" data-close aria-label="Close">&times;</button></div>
      <div style="display:grid;gap:6px">
@@ -369,7 +384,8 @@ async function openProfileModal() {
        <div class="stat-tile"><b>${me.elo}</b><span>Elo</span></div>
        <div class="stat-tile"><b>${FIRE_ICO} ${me.playStreak || 0}</b><span>Best ${me.bestPlayStreak || 0}${freezeTxt}</span></div>
      </div>
-     ${eloProgressHtml(me.elo)}`
+     ${eloProgressHtml(me.elo)}
+     ${authHtml}`
   );
   card.querySelector('#m-save-name').onclick = async () => {
     const val = card.querySelector('#m-name').value.trim();
@@ -377,6 +393,16 @@ async function openProfileModal() {
     const r = await api('/api/profile', { method: 'POST', body: { name: val } });
     if (r.ok) { $('#name').value = r.user.name; localStorage.nm = r.user.name; toast('Saved', 'ok'); closeModal(); }
     else toast(r.error || 'Error', 'err');
+  };
+  const gb = card.querySelector('#m-google');
+  if (gb) gb.onclick = () => { location.href = '/api/auth/google'; };
+  const lo = card.querySelector('#m-logout');
+  if (lo) lo.onclick = async () => {
+    await api('/api/auth/logout', { method: 'POST' });
+    me = null;
+    await refreshMe();
+    toast('Signed out');
+    closeModal();
   };
 }
 
@@ -1462,6 +1488,16 @@ async function init() {
   await refreshMe();
 
   const params = new URLSearchParams(location.search);
+  const auth = params.get('auth');
+  const authErr = params.get('auth_error');
+  if (auth) {
+    toast(auth === 'upgraded' ? 'Linked' : auth === 'switched' ? 'Switched' : 'Signed in', 'ok');
+    history.replaceState(0, '', '/');
+  } else if (authErr) {
+    const msgs = { not_configured: 'Unavailable', cancelled: 'Cancelled', expired: 'Expired' };
+    toast(msgs[authErr] || 'Sign-in error', 'err');
+    history.replaceState(0, '', '/');
+  }
   const room = params.get('room');
   if (room && /^[A-Z]{4}$/i.test(room)) {
     const code = room.toUpperCase();

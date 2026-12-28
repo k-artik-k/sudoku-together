@@ -519,6 +519,16 @@ button.pri{border-color:var(--ac);box-shadow:var(--shadow)}
 .coin-delta.pos{color:var(--ac2)}
 .coin-delta.neg{color:var(--bad)}
 
+.google-btn{
+  --sq-r:var(--sq-sm);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:10px 14px;
+  background:#fff;color:#222;border:1px solid var(--ln);
+  font-weight:700;box-shadow:none;
+}
+.google-btn:hover{border-color:var(--ac)}
+[data-theme=dark] .google-btn{background:#f5efe0;color:#2a251c}
+
 #toasts{
   position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
   display:grid;gap:8px;z-index:300;pointer-events:none;
