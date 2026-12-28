@@ -1,38 +1,40 @@
 # Architecture
 
-Sudoku Together runs entirely on **Cloudflare's edge platform** with zero build step and zero external databases.
+Sudoku Together runs on **Cloudflare Workers**. There is no separate backend server and no build step.
 
-## System Topology
+## System Diagram
 
 ```mermaid
 flowchart LR
-  Browser["Browser (./public static assets)"] -->|HTTP /api/*| Worker["Cloudflare Worker (src/index.js)"]
-  Browser -->|WS /ws?room=XXXX| Worker
-  Browser -->|WS /ws/queue| Worker
-  Worker -->|"SQL (atomic batch)"| D1[("Cloudflare D1 (SQLite)")]
-  Worker -->|"idFromName(code)"| RoomDO["Room Durable Object (coop | duel)"]
-  Worker -->|"idFromName('global')"| MM["Matchmaker Durable Object"]
-  MM -->|"POST /init-duel"| RoomDO
-  RoomDO -->|"escrow / settle / balances"| D1
-  MM -->|"balance checks"| D1
+  User["Browser (HTML / CSS / JS)"] -->|Static files| Assets["Cloudflare Assets (./public)"]
+  User -->|HTTP /api/*| Worker["Worker (src/index.js)"]
+  User -->|WebSocket /ws?room=XXXX| Worker
+  User -->|WebSocket /ws/queue| Worker
+  User <-->|Peer-to-peer Audio| Peer["Friend Browser (WebRTC)"]
+  Worker -->|"Read / Write SQL"| D1[("Cloudflare D1 (SQLite)")]
+  Worker -->|"One instance per room code"| Room["Room Durable Object"]
+  Worker -->|"One global instance"| MM["Matchmaker Durable Object"]
+  MM -->|"POST /init-duel"| Room
+  MM -->|"Balance check"| D1
+  Room -->|"Escrow / Payout / Elo"| D1
 ```
 
-## Components
+## Main Parts
 
-| Layer | File(s) | Responsibility |
+| Part | Files | Job |
 | --- | --- | --- |
-| Static Frontend | `public/index.html`, `addons.css`, `addons.js`, `squircle.css`, `squircle.js` | Lobby shell, Co-op board, 1v1 Duel & Bot UI, Solo mode, Wallet, Leaderboard, modals/toasts, continuous squircle runtime |
-| Shared Sudoku Core | `public/sudoku.js` | Imported by **both** browser (Co-op, Solo, Bot) and Worker (`Room` DO puzzle verification & server-side 1v1 generation) |
-| Worker Router | `src/index.js` | Routes static assets (via Cloudflare `assets`), `/api/*` REST endpoints, `/ws` upgrades (verifying session cookies), `/ws/queue` upgrades |
-| Auth & Ledger | `src/db.js` | Guest sessions (`HttpOnly`, SHA-256 hashed), rate limiting, daily/refill bonuses, atomic D1 escrow/settlement/refund, leaderboard/history, dormant Google OAuth PKCE flow |
-| 1v1 Engine | `src/duel.js` | Authoritative 1v1 state machine, blind silhouette masking, 3-mistake tracker, locked correct digits, 30s alarm-based disconnect grace timer, rematch negotiation |
-| Matchmaker | `src/matchmaker.js` | Single global Durable Object queueing players by `(stake, diff)`, verifying live balances, allocating collision-free 4-letter codes, spawning `Room` DO duels |
-| Database | `migrations/0001_init.sql` | Cloudflare D1 schema (`users`, `sessions`, `auth_states`, `rate_limits`, `matches`, `coin_ledger`) |
+| Web UI | `public/index.html`, `addons.css`, `addons.js`, `skins.css`, `fx.js`, `squircle.css`, `squircle.js` | Shows lobby, boards, modals, sounds, skins, squircles, and Co-op voice chat |
+| Shared Sudoku Engine | `public/sudoku.js` | Used by **both** the browser and the server to solve and generate puzzles |
+| Worker Router | `src/index.js` | Routes `/api/*` HTTP calls, checks cookies, forwards WebSockets, and defines `Room` |
+| Database & Auth | `src/db.js` | Guest sessions, coins, bonuses, shop, Elo math, streaks, leaderboard, history, dormant Google OAuth |
+| 1v1 Duel Engine | `src/duel.js` | Runs authoritative 1v1 games inside `Room` when `mode === 'duel'` |
+| Quick Match Queue | `src/matchmaker.js` | Pairs waiting players by `(stake, diff)` with an Elo window |
+| Shop Catalog | `src/shop.js` | Holds skin/ink/fx prices, emote list, and Elo tier helpers |
+| Migrations | `migrations/0001_init.sql`, `0002_engagement.sql`, `0003_freeze.sql` | Creates and updates D1 tables |
 
-## Key Design Decisions
+## Why This Design
 
-1. **Co-op Isolation**: The `Room` DO stores `mode: 'duel'` for 1v1 rooms and leaves existing Co-op rooms completely untouched (separate WebSocket handlers, separate message types, zero regressions).
-2. **Header Spoof Protection**: On every WebSocket upgrade, the Worker explicitly deletes incoming `x-st-user-id`, `x-st-user-name`, and `x-st-user-guest` headers before attaching cookie-verified values from D1.
-3. **Single-Threaded Consistency**: Each 4-letter room code maps deterministically to one `Room` DO instance (`idFromName(code)`). That guarantees move ordering, win races, and alarm timeouts execute sequentially per room with no distributed locks.
-4. **Zero Build Step**: Native ES modules in both `src/` and `public/` keep local dev (`wrangler dev`) and deploys (`wrangler deploy`) instantaneous.
-5. **Dormant Google OAuth**: The backend OAuth PKCE routes (`/api/auth/google`, `/api/auth/google/callback`, `/api/auth/logout`) remain implemented and ready while the frontend button is hidden until desired.
+- **One Durable Object per room code** means all moves inside one room run one at a time in order. Two players can never win the same duel at the exact same instant.
+- **No build step** means `wrangler dev` and `wrangler deploy` stay fast and easy to read.
+- **Co-op and 1v1 stay separate** inside `Room` (`attach()` vs `attachDuel()`), so changing 1v1 does not break Co-op voice chat or review screens.
+- **WebRTC audio goes browser-to-browser.** The server only forwards tiny setup messages (`signal`).

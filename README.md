@@ -4,42 +4,47 @@
 
 # Sudoku Together
 
-Real-time multiplayer Sudoku for friends. Create a room, share the code, and solve one puzzle together, live — plus optional 1v1 coin duels, Solo mode, Guest accounts with optional Google Sign-In, and a Leaderboard.
+Play Sudoku live with friends, race in 1v1 duels, or solve solo puzzles. No sign-up needed.
 
-## Features
+## What It Is For
 
-- **Co-op (original mode)**: Rooms for 2 to 4 players on one shared board with every player's digits in their own color, 4-letter code / invite link, pencil notes, hints, and Undo (`Ctrl+Z`).
-- **1v1 Duel (add-on)**:
-  - Two separate boards with **blind 9×9 silhouette progress** (neutral filled/empty/given cells only — no opponent digits or error locations), live `%` bar, mistake dots, and timer.
-  - **Quick Match** queue (by stake & difficulty) + **Practice vs Bot (Free)**, and **Private 1v1** rooms using `?room=XXXX` codes.
-  - Fixed stakes: **Free, 100, 200, 500, 1000** coins (winner takes the full pot, zero fee).
-  - Server-generated puzzles, 3-2-1 start countdown, 3-mistake limit, locked correct digits, no hints, 30s reconnect grace timer, and Rematch (same or double stake) with head-to-head score.
-- **Guest + optional Google Sign-In**: Instant play with 1,000 starting coins, daily +200 bonus, emergency +100 refill (when balance < 100, 2h cooldown), and optional Google OAuth (new Google account keeps your guest coins & stats; existing account switches to it).
-- **Solo Mode (add-on)**: Local auto-saved single-player puzzles with optional 3-mistake limit, 5 hints, Undo, and 0 coin rewards.
-- **Leaderboard & History**: Public tabs for Coins, 1v1 Wins, and Best Streak (Guests tagged as `Guest`), plus personal match history.
-- **Notes Mode UI**: Number pad switches to italic, muted, dashed-border `Architects Daughter` pencil typography when Notes is ON; given clues use `Lora` and entered digits use `Source Sans 3`.
-- **Light & dark theme**, responsive on phone and desktop, in-app modals and toasts.
+Most Sudoku sites are solo and full of ads. Sudoku Together gives you a calm paper-style board where you can play right away with friends or by yourself.
 
-## Local Development
+## Key Features
 
-```bash
-npx wrangler d1 migrations apply sudoku-together --local
-npm run dev
+- **Co-op Rooms (2–4 players):** Share a 4-letter code, wait in the lobby, talk with voice chat, and solve one board together. Each player has their own color.
+- **1v1 Duels:** Two separate boards with the same puzzle. You only see the other player's filled squares, percent bar, and mistakes. Bet free virtual coins (`Free`, `100`, `200`, `500`, `1000`) — winner takes all.
+- **Quick Match & Bot Practice:** Match with another online player or practice free against a bot.
+- **Daily Puzzle & Solo Mode:** One shared puzzle every day with a share card, plus auto-saved solo puzzles.
+- **Virtual Coins, Shop & Ranks:** Start with `1,000` coins, unlock skins, ink colors, and win effects, and climb Elo ranks (`Bronze` to `GM`).
+- **Simple Extras:** Pencil notes with a clear pencil font, Undo, Fast (`digit-first`) input, sound effects, quick reactions (`GG`, `Nice`, `Close!`, `Again!`), light/dark mode, and smooth squircle corners.
+
+## How It Works (Short Version)
+
+1. Open the app — you get a guest profile and `1,000` virtual coins automatically.
+2. Pick a mode (**Co-op**, **1v1 Duel**, **Daily**, or **Solo**).
+3. Your browser talks to Cloudflare Workers and Durable Objects for live rooms and WebSockets. Coins, matches, ranks, and streaks are saved in a Cloudflare D1 database.
+
+## Tech Stack
+
+- **Frontend:** Plain HTML, CSS, and JavaScript (no build step)
+- **Backend:** Cloudflare Workers, Durable Objects, WebSockets
+- **Database:** Cloudflare D1 (SQLite)
+- **Voice Chat:** Browser WebRTC (direct peer-to-peer audio in Co-op)
+
+## Project Structure
+
+```text
+sudoku-together/
+├── assets/          # Preview image
+├── docs/            # Full simple-English documentation
+├── migrations/      # Database table setup files
+├── public/          # Web pages, styles, scripts, and Sudoku engine
+├── src/             # Server code (rooms, duels, matchmaking, database, shop)
+├── wrangler.jsonc   # Cloudflare config
+└── README.md
 ```
 
-For optional Google Sign-In locally, copy `.dev.vars.example` to `.dev.vars` and fill in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (authorized redirect URI: `http://localhost:8787/api/auth/google/callback`). Guest play, coins, 1v1, Solo, and Leaderboard all work without Google keys.
+## Full Documentation
 
-## Deploy
-
-1. Create a D1 database: `npx wrangler d1 create sudoku-together` and put its `database_id` in `wrangler.jsonc`.
-2. Apply remote migrations: `npx wrangler d1 migrations apply sudoku-together --remote`.
-3. (Optional) Set Google OAuth secrets: `npx wrangler secret put GOOGLE_CLIENT_ID` and `npx wrangler secret put GOOGLE_CLIENT_SECRET`.
-4. Run `npm run deploy`.
-
-## Documentation
-
-See [docs/README.md](./docs/README.md) for the User Manual, Architecture, How It Works, Code Explainer, API & WebSocket Protocol, Database Schema, reusable Squircle Design System, Deployment Guide, and Retention & Psychology Roadmap.
-
-## Built with
-
-Cloudflare Workers, Durable Objects (`Room` + `Matchmaker`), D1, WebSockets, and plain JavaScript.
+Start at [docs/INDEX.md](./docs/INDEX.md) for the user guide, code explanation, math, database tables, API reference, security notes, and setup guide.
