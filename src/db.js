@@ -87,13 +87,25 @@ export function json(data, status = 200, extraHeaders = {}) {
 
 function nextPlayStreak(row, now = Date.now()) {
   const today = utcDay(now);
+  const freezes = Math.max(0, Number(row?.streak_freezes || 0));
   if (row?.last_play_day === today) {
     const cur = Number(row.play_streak || 1);
-    return { playStreak: cur, bestPlayStreak: Math.max(cur, Number(row.best_play_streak || 0)), today };
+    return { playStreak: cur, bestPlayStreak: Math.max(cur, Number(row.best_play_streak || 0)), streakFreezes: freezes, today };
   }
   const cont = row?.last_play_day === prevUtcDay(now);
-  const next = cont ? Number(row?.play_streak || 0) + 1 : 1;
-  return { playStreak: next, bestPlayStreak: Math.max(next, Number(row?.best_play_streak || 0)), today };
+  const missedOne = row?.last_play_day === utcDay(now - 2 * 864e5);
+  let next = 1;
+  let nextFreezes = freezes;
+  if (cont) {
+    next = Number(row?.play_streak || 0) + 1;
+  } else if (missedOne && freezes > 0 && Number(row?.play_streak || 0) > 0) {
+    // Auto-consume 1 earned streak freeze if exactly 1 UTC day was missed
+    next = Number(row.play_streak) + 1;
+    nextFreezes = freezes - 1;
+  }
+  // Earn 1 freeze every 7 consecutive days (max 2 stored)
+  if (next > 0 && next % 7 === 0 && nextFreezes < 2) nextFreezes++;
+  return { playStreak: next, bestPlayStreak: Math.max(next, Number(row?.best_play_streak || 0)), streakFreezes: nextFreezes, today };
 }
 
 export function publicUser(row, extras = {}, now = Date.now()) {
@@ -102,8 +114,10 @@ export function publicUser(row, extras = {}, now = Date.now()) {
   const lastRefill = Number(row.last_refill_at || 0);
   const refillReadyAt = row.coins < REFILL_THRESHOLD ? lastRefill + REFILL_COOLDOWN_MS : 0;
   const elo = Number(row.elo ?? 1000);
+  const freezes = Math.max(0, Number(row.streak_freezes || 0));
+  const missedOne = row.last_play_day === utcDay(now - 2 * 864e5);
   const activePlayStreak =
-    row.last_play_day === today || row.last_play_day === prevUtcDay(now)
+    row.last_play_day === today || row.last_play_day === prevUtcDay(now) || (missedOne && freezes > 0)
       ? Number(row.play_streak || 0)
       : 0;
   return {
@@ -120,6 +134,7 @@ export function publicUser(row, extras = {}, now = Date.now()) {
     tier: eloTier(elo),
     playStreak: activePlayStreak,
     bestPlayStreak: Number(row.best_play_streak || 0),
+    streakFreezes: freezes,
     skin: row.skin || 'classic',
     ink: row.ink || 'olive',
     fx: row.fx || 'glow',
@@ -235,11 +250,11 @@ export async function recordPlayStreak(db, userId) {
   const row = await getUserById(db, userId);
   if (!row) return null;
   const now = Date.now();
-  const { playStreak, bestPlayStreak, today } = nextPlayStreak(row, now);
+  const { playStreak, bestPlayStreak, streakFreezes, today } = nextPlayStreak(row, now);
   if (row.last_play_day !== today) {
     await db.prepare(
-      'UPDATE users SET play_streak = ?, best_play_streak = ?, last_play_day = ?, updated_at = ? WHERE id = ?'
-    ).bind(playStreak, bestPlayStreak, today, now, userId).run();
+      'UPDATE users SET play_streak = ?, best_play_streak = ?, streak_freezes = ?, last_play_day = ?, updated_at = ? WHERE id = ?'
+    ).bind(playStreak, bestPlayStreak, streakFreezes, today, now, userId).run();
   }
   return getUserById(db, userId);
 }
@@ -406,14 +421,14 @@ export async function settleDuel(db, { matchId, winnerId, loserId, reason, durat
     db.prepare(
       `UPDATE users SET coins = coins + ?, wins = wins + 1, streak = streak + 1,
        best_streak = MAX(best_streak, streak + 1), elo = MAX(100, elo + ?),
-       play_streak = ?, best_play_streak = ?, last_play_day = ?, updated_at = ?
+       play_streak = ?, best_play_streak = ?, streak_freezes = ?, last_play_day = ?, updated_at = ?
        WHERE id = ?`
-    ).bind(pot, winDelta, winSt.playStreak, winSt.bestPlayStreak, winSt.today, now, winnerId),
+    ).bind(pot, winDelta, winSt.playStreak, winSt.bestPlayStreak, winSt.streakFreezes, winSt.today, now, winnerId),
     db.prepare(
       `UPDATE users SET losses = losses + 1, streak = 0, elo = MAX(100, elo + ?),
-       play_streak = ?, best_play_streak = ?, last_play_day = ?, updated_at = ?
+       play_streak = ?, best_play_streak = ?, streak_freezes = ?, last_play_day = ?, updated_at = ?
        WHERE id = ?`
-    ).bind(loseDelta, loseSt.playStreak, loseSt.bestPlayStreak, loseSt.today, now, loserId),
+    ).bind(loseDelta, loseSt.playStreak, loseSt.bestPlayStreak, loseSt.streakFreezes, loseSt.today, now, loserId),
   ];
 
   try {

@@ -153,6 +153,7 @@ export const DEFAULT_SQUIRCLE_SELECTOR = [
   '.chart-box', '.daily-card', '.shop-tabs button', '.shop-item', '.shop-swatch', '.mvp-pill',
   '.code-box b', '.vc-btn', '.spectator-banner', '.review-card', '.review-badge',
   '.contrib-bar', '.review-row', '.dot', '.badge-win', '.badge-out',
+  '.daily-strip', '.emote-pop-menu', '.mini-pill-btn',
 ].join(',');
 
 export function initSquircles({

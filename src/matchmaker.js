@@ -86,6 +86,7 @@ export class Matchmaker extends DurableObject {
       userId,
       name: user.name || name,
       isGuest: !!user.is_guest || isGuest,
+      elo: Number(user.elo ?? 1000),
       stake,
       diff,
       ws: server,
@@ -115,6 +116,8 @@ export class Matchmaker extends DurableObject {
 
     this.broadcastBucket(stake, diff);
     this.tryMatch(stake, diff).catch(() => {});
+    // Re-check after 8.1s so Elo window widens cleanly if queue is quiet
+    setTimeout(() => this.tryMatch(stake, diff).catch(() => {}), 8100);
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -124,8 +127,20 @@ export class Matchmaker extends DurableObject {
       .sort((a, b) => a.joinedAt - b.joinedAt);
     if (waiting.length < 2) return;
 
-    const a = waiting[0];
-    const b = waiting[1];
+    // Pair within +-150 Elo first; widen cleanly after either player waits >= 8s
+    const now = Date.now();
+    let a = null, b = null;
+    for (let i = 0; i < waiting.length && !a; i++) {
+      for (let j = i + 1; j < waiting.length; j++) {
+        const wa = now - waiting[i].joinedAt;
+        const wb = now - waiting[j].joinedAt;
+        const eloGap = Math.abs((waiting[i].elo ?? 1000) - (waiting[j].elo ?? 1000));
+        if (eloGap <= 150 || wa >= 8000 || wb >= 8000) {
+          a = waiting[i]; b = waiting[j]; break;
+        }
+      }
+    }
+    if (!a || !b) return;
     this.entries.delete(a.userId);
     this.entries.delete(b.userId);
 
